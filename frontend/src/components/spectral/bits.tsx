@@ -3,7 +3,7 @@
 import { Loader2 } from "lucide-react"
 
 import { useI18n } from "@/i18n/provider"
-import type { BatchStatus, CallStatus, Sentiment } from "@/lib/api"
+import type { CallStatus, Sentiment } from "@/lib/api"
 import { cn } from "@/lib/utils"
 
 export function PageHeader({
@@ -58,11 +58,9 @@ export function Dot({ tone }: { tone: Tone }) {
 export const sentimentTone = (s: string | null | undefined): Tone =>
   s === "positive" || s === "satisfied" ? "positive" : s === "negative" || s === "unsatisfied" ? "negative" : "neutral"
 
-export const urgencyTone = (u: string | null | undefined): Tone =>
-  u === "critical" ? "negative" : u === "high" ? "warning" : "neutral"
+export const intentTone = (i: string | null | undefined): Tone =>
+  i === "emergency" ? "negative" : i === "complaint" || i === "incident_report" ? "warning" : "neutral"
 
-export const resolutionTone = (r: string | null | undefined): Tone =>
-  r === "resolved" ? "positive" : r === "escalated" ? "negative" : r === "unresolved" ? "warning" : "neutral"
 
 export function SentimentBadge({ value }: { value: Sentiment | string | null | undefined }) {
   const { tl } = useI18n()
@@ -87,19 +85,6 @@ export function CallStatusPill({ status }: { status: CallStatus }) {
       </Pill>
     )
   return status === "done" ? <Pill tone="positive">{t("status.done")}</Pill> : <Pill tone="negative">{t("status.failed")}</Pill>
-}
-
-export function BatchStatusPill({ status }: { status: BatchStatus }) {
-  const { t } = useI18n()
-  if (status === "processing" || status === "pending")
-    return (
-      <Pill>
-        <Loader2 className="size-3 animate-spin" />
-        {t("status.processing")}
-      </Pill>
-    )
-  const tone: Tone = status === "completed" ? "positive" : status === "partial" ? "warning" : "negative"
-  return <Pill tone={tone}>{t(`status.${status}`)}</Pill>
 }
 
 export function StatCard({

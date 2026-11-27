@@ -11,7 +11,7 @@ export default function ModelPage() {
   const { t, dict } = useI18n()
   const m = dict.model
   useBreadcrumbs([{ label: t("nav.workspace") }, { label: t("nav.model") }])
-  const { data } = useSWR<{ stt_provider: string; llm_model: string }>("/api/health", fetcher)
+  const { data } = useSWR<{ stt_provider: string; stt_model: string | null; llm_model: string }>("/api/health", fetcher)
   return (
     <div className="mx-auto w-full max-w-[900px]">
       <PageHeader title={m.title} description={m.description} />
@@ -19,7 +19,7 @@ export default function ModelPage() {
       <div className="mb-6 grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl border border-gray-alpha-200 p-4">
           <p className="text-muted-foreground text-[13px] font-medium">{m.asr}</p>
-          <p className="mt-2 text-sm font-medium">{data?.stt_provider === "http" ? m.asrFine : m.asrMock}</p>
+          <p className="mt-2 text-sm font-medium">{data?.stt_provider === "http" ? m.asrFine : data?.stt_model ? `${data.stt_model.replace(/^google\//, "")} (OpenRouter)` : m.asrMock}</p>
           <p className="text-muted-foreground mt-1 text-xs">{m.asrNote}</p>
         </div>
         <div className="rounded-2xl border border-gray-alpha-200 p-4">

@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>3303 PBX simulator</title>
+<style>
+  :root {
+    --bg: #f7f7f6; --panel: #fff; --line: #e7e6e3; --text: #1b1b1a; --muted: #6f6e6a; --subtle: #9a9893;
+    --pos: #157f3b; --pos-soft: #e6f4ea; --neg: #c3332b; --neg-soft: #fbeae8; --warn: #a15c07; --warn-soft: #fbf0e0;
+    --accent: #0b5cad; --accent-soft: #e7f0fa; --code: #f3f2ef;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111110; --panel: #1a1a19; --line: #2c2b29; --text: #ecebe8; --muted: #a3a19b; --subtle: #76746f;
+      --pos: #4cc27a; --pos-soft: #16301f; --neg: #f0736a; --neg-soft: #3a1c1a; --warn: #e5a54b; --warn-soft: #36280f;
+      --accent: #6aa8ea; --accent-soft: #15273b; --code: #222120; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  header { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 5; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; }
+  .logo { width: 30px; height: 30px; border-radius: 8px; background: var(--text); color: var(--bg); display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+  .tag { font-size: 12px; color: var(--muted); font-weight: 450; }
+  .tabs { display: flex; gap: 2px; background: var(--code); padding: 3px; border-radius: 9px; margin-inline-start: 12px; }
+  .tabs button { border: 0; background: none; padding: 5px 12px; border-radius: 7px; font-size: 13px; color: var(--muted); }
+  .tabs button.on { background: var(--panel); color: var(--text); box-shadow: 0 1px 2px #0002; }
+  .spacer { flex: 1; }
+  .status { display: flex; gap: 8px; font-size: 12px; color: var(--muted); align-items: center; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-inline-end: 5px; background: var(--subtle); }
+  .dot.ok { background: var(--pos); } .dot.bad { background: var(--neg); }
+  .btn { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 11px; font-size: 13px; font-weight: 550; display: inline-flex; gap: 6px; align-items: center; }
+  .btn:hover { background: var(--code); }
+  .btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .btn.primary:hover { opacity: .88; }
+  .btn.danger { background: var(--neg); border-color: var(--neg); color: #fff; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  main { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; padding: 16px 20px; max-width: 1500px; margin: 0 auto; }
+  @media (max-width: 720px) { main { grid-template-columns: 1fr; padding: 12px 16px; } }
+  h2 { font-size: 13px; font-weight: 600; margin: 0 0 10px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .stack { display: flex; flex-direction: column; gap: 10px; }
+  .caller { display: flex; gap: 10px; align-items: flex-start; }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--code); display: grid; place-items: center; font-weight: 600; font-size: 13px; flex: none; }
+  .name { font-weight: 600; }
+  .meta { color: var(--muted); font-size: 12px; }
+  .topic { margin-top: 6px; font-size: 13px; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  .ringing { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .live { border-color: var(--pos); box-shadow: 0 0 0 3px var(--pos-soft); }
+  .bar { height: 4px; background: var(--code); border-radius: 4px; overflow: hidden; flex: 1; }
+  .bar > i { display: block; height: 100%; background: var(--pos); width: 0; transition: width .2s linear; }
+  .timer { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--muted); min-width: 38px; text-align: end; }
+  .drop { border: 1px dashed var(--line); border-radius: 12px; padding: 14px; text-align: center; color: var(--muted); font-size: 13px; cursor: pointer; }
+  .drop:hover { background: var(--panel); }
+  .steps { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .steps li { display: flex; gap: 8px; font-size: 13px; align-items: baseline; }
+  .steps .ic { width: 16px; text-align: center; flex: none; font-size: 12px; }
+  .steps .done .ic { color: var(--pos); } .steps .error .ic { color: var(--neg); } .steps .pending .ic { color: var(--accent); animation: pulse 1.2s infinite; }
+  .steps .at { color: var(--subtle); font-size: 11px; font-variant-numeric: tabular-nums; flex: none; }
+  .steps .detail { color: var(--muted); font-size: 12px; }
+  @keyframes pulse { 50% { opacity: .3; } }
+  .pill { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: 6px; font-size: 12px; font-weight: 550; background: var(--code); white-space: nowrap; }
+  .pill.pos { background: var(--pos-soft); color: var(--pos); } .pill.neg { background: var(--neg-soft); color: var(--neg); }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); } .pill.acc { background: var(--accent-soft); color: var(--accent); }
+  .ticket { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .ticket h3 { margin: 0 0 8px; font-size: 13px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .grid2 { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 13px; margin-top: 8px; }
+  .grid2 dt { color: var(--muted); } .grid2 dd { margin: 0; }
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  ul.plain { margin: 0; padding-inline-start: 18px; }
+  details summary { cursor: pointer; color: var(--muted); font-size: 12px; margin-top: 10px; }
+  .seg { font-size: 13px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+  .seg:last-child { border: 0; }
+  .seg .who { font-size: 11px; color: var(--subtle); text-transform: capitalize; }
+  .log { display: flex; flex-direction: column; gap: 6px; max-height: calc(100vh - 120px); overflow: auto; }
+  .entry { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; font-size: 12px; }
+  .entry > summary { list-style: none; padding: 8px 10px; display: flex; gap: 8px; align-items: center; margin: 0; color: var(--text); font-size: 12px; }
+  .entry > summary::-webkit-details-marker { display: none; }
+  .dir { font-weight: 700; width: 14px; text-align: center; }
+  .dir.out { color: var(--accent); } .dir.in { color: var(--warn); }
+  pre { margin: 0; background: var(--code); padding: 10px; border-radius: 8px; overflow: auto; font: 11.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre; max-height: 360px; }
+  .entry pre { margin: 0 10px 10px; }
+  .lbl { font-size: 11px; color: var(--subtle); margin: 4px 10px; }
+  .empty { color: var(--muted); font-size: 13px; padding: 18px; text-align: center; border: 1px dashed var(--line); border-radius: 12px; }
+  .guide { max-width: 900px; margin: 0 auto; padding: 20px; display: none; }
+  .guide.on { display: block; } main.off { display: none; }
+  .guide ol { padding: 0; list-style: none; counter-reset: s; display: flex; flex-direction: column; gap: 18px; }
+  .guide li { counter-increment: s; display: grid; grid-template-columns: 28px 1fr; gap: 10px; }
+  .guide li::before { content: counter(s); width: 24px; height: 24px; border-radius: 50%; background: var(--code); display: grid; place-items: center; font-size: 12px; font-weight: 600; }
+  .guide h3 { margin: 2px 0 4px; font-size: 14px; }
+  .guide p { margin: 0 0 8px; color: var(--muted); }
+  .flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; gap: 8px; align-items: center; margin: 8px 0 24px; text-align: center; font-size: 13px; }
+  .flow .box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 8px; }
+  .flow .box b { display: block; } .flow .arrow { color: var(--subtle); font-size: 12px; }
+  @media (max-width: 720px) { .flow { grid-template-columns: 1fr; } .flow .arrow { transform: rotate(90deg); } }
+  dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--text); padding: 18px; width: min(520px, calc(100vw - 32px)); }
+  dialog::backdrop { background: #0006; }
+  label { display: block; font-size: 13px; font-weight: 550; margin: 12px 0 4px; }
+  input[type=text], input[type=password] { width: 100%; height: 36px; border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; background: transparent; color: var(--text); font: 13px ui-monospace, monospace; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .mode { display: inline-flex; gap: 2px; background: var(--code); padding: 3px; border-radius: 9px; }
+  .mode button { border: 0; background: none; padding: 5px 12px; border-radius: 7px; font-size: 13px; font-weight: 550; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+  .mode button.on { background: var(--panel); color: var(--text); box-shadow: 0 1px 2px #0002; }
+  .mode button .dot { margin: 0; }
+  /* Without Spectral the phone system only takes calls: nothing to show beyond the queue. */
+  main.without > section:not(:first-child), main.without #ownRecording { display: none; }
+  main.without { grid-template-columns: minmax(0, 380px); justify-content: center; }
+  code.inline { background: var(--code); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">3303</div><div>SONELGAZ call center <div class="tag">Simulated phone system (PBX) · sends calls to Spectral</div></div></div>
+  <div class="tabs"><button class="on" data-tab="sim">Simulator</button><button data-tab="guide">How to integrate</button></div>
+  <div class="spacer"></div>
+  <div class="mode" role="radiogroup" aria-label="Phone system mode">
+    <button data-mode="without" role="radio"><i class="dot bad"></i>Without Spectral</button>
+    <button data-mode="with" role="radio" class="on"><i class="dot ok"></i>With Spectral</button>
+  </div>
+  <div class="status" id="status"></div>
+  <button class="btn" id="openSettings">Settings</button>
+</header>
+
+<main id="sim">
+  <section>
+    <h2>Incoming calls</h2>
+    <div class="stack" id="queue"></div>
+    <div style="margin-top:10px" id="ownRecording">
+      <label class="drop" for="file">Or end a call with your own recording<br><span class="meta">mp3, wav, m4a, ogg…</span></label>
+      <input id="file" type="file" accept="audio/*" hidden />
+    </div>
+  </section>
+  <section>
+    <h2>Calls sent to Spectral</h2>
+    <div class="stack" id="calls"><div class="empty">Answer a call on the left. When it ends, the recording goes to Spectral and the result comes back here.</div></div>
+  </section>
+</main>
+
+<div class="guide" id="guide">
+  <div class="flow">
+    <div class="box"><b>Phone system</b><span class="meta">records the call</span></div>
+    <div class="arrow">POST /v1/calls →<br>audio + call ID</div>
+    <div class="box"><b>Spectral</b><span class="meta">transcribes and analyses</span></div>
+    <div class="arrow">webhook →<br>call.completed</div>
+    <div class="box"><b>CRM / ticketing</b><span class="meta">gets purpose, sentiment, transcript</span></div>
+  </div>
+  <ol>
+    <li><div><h3>Create an API key</h3><p>In Spectral, open <b>Developers</b> and create a key for the phone system. Store it as a secret on the PBX side.</p></div></li>
+    <li><div><h3>Set the webhook</h3><p>In the same page, set the webhook URL to the system that should receive results (here: <code class="inline" id="whUrl">http://localhost:8766/webhook</code>) and copy the signing secret.</p></div></li>
+    <li><div><h3>Add two functions to the phone system</h3><p>One uploads the recording when a call ends. The other checks that a webhook really comes from Spectral. This is the actual code this simulator runs:</p><pre id="code">Loading…</pre></div></li>
+    <li><div><h3>Use the result</h3><p>The <code class="inline">call.completed</code> event carries the summary, purpose, intent, sentiment, risk flags, follow-up actions, extracted entities and the full transcript with English translation. Open a ticket, route emergencies, or store it in the CRM.</p></div></li>
+    <li><div><h3>No webhook? Pull instead</h3><p><code class="inline">GET /v1/calls/{id}</code>, <code class="inline">GET /v1/calls/{id}/transcript</code>, or <code class="inline">GET /v1/calls?since=…</code> to sync everything finished since the last run. The “Pull via API” button on a call shows it.</p></div></li>
+  </ol>
+</div>
+
+<dialog id="settings">
+  <form method="dialog" id="settingsForm">
+    <div style="display:flex;align-items:center"><b>Connect to Spectral</b><span class="spacer"></span></div>
+    <label for="url">Spectral URL</label>
+    <input type="text" id="url" />
+    <label for="key">API key</label>
+    <input type="password" id="key" placeholder="spk_…" autocomplete="off" />
+    <div class="hint">Spectral → Developers → Create key.</div>
+    <label for="secret">Webhook signing secret</label>
+    <input type="password" id="secret" placeholder="whsec_…" autocomplete="off" />
+    <div class="hint">In Spectral → Developers, set the webhook URL to <code class="inline" id="whUrl2"></code>, then copy the signing secret here.</div>
+    <div class="row" style="justify-content:flex-end;margin-top:18px">
+      <button class="btn" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn primary" id="save" value="save">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const $ = (s) => document.querySelector(s)
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c])
+const api = async (path, opts = {}) => {
+  const r = await fetch(path, opts)
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).detail || r.statusText)
+  return r.json()
+}
+let config = {}
+let samples = []
+const active = {} // sample id -> { audio, timer }
+const openDetails = new Set()
+// "without": the phone system only records, like today. "with": every recording goes to Spectral.
+let mode = "with"
+document.querySelectorAll(".mode button").forEach((b) => (b.onclick = () => {
+  mode = b.dataset.mode
+  document.querySelectorAll(".mode button").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-checked", x === b) })
+  $("#sim").classList.toggle("without", mode === "without")
+}))
+
+// ── settings ────────────────────────────────────────────────
+async function loadConfig() {
+  config = await api("/api/config")
+  $("#url").value = config.spectral_url
+  $("#key").value = config.api_key
+  $("#secret").value = config.webhook_secret
+  $("#whUrl").textContent = $("#whUrl2").textContent = config.webhook_url
+  $("#status").innerHTML =
+    `<span><i class="dot ${config.api_key ? "ok" : "bad"}"></i>API key</span>` +
+    `<span><i class="dot ${config.webhook_secret ? "ok" : "bad"}"></i>Webhook secret</span>`
+  if (!config.api_key) $("#settings").showModal()
+}
+$("#openSettings").onclick = () => $("#settings").showModal()
+$("#settingsForm").onsubmit = async (e) => {
+  if (e.submitter?.value !== "save") return
+  await api("/api/config", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ spectral_url: $("#url").value, api_key: $("#key").value, webhook_secret: $("#secret").value }),
+  })
+  loadConfig()
+}
+
+// ── tabs ────────────────────────────────────────────────────
+document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach((x) => x.classList.toggle("on", x === b))
+  $("#sim").classList.toggle("off", b.dataset.tab !== "sim")
+  $("#guide").classList.toggle("on", b.dataset.tab === "guide")
+}))
+api("/api/integration-code").then((d) => ($("#code").textContent = d.code))
+
+// ── incoming calls ──────────────────────────────────────────
+function renderQueue() {
+  $("#queue").innerHTML = samples.map((s) => {
+    const a = active[s.id]
+    const cls = a ? "live" : "ringing"
+    return `<div class="card ${cls}" id="q-${s.id}">
+      <div class="caller"><div class="avatar">${esc(s.caller[0])}</div>
+        <div style="min-width:0"><div class="name">${esc(s.caller)}</div><div class="meta">${esc(s.number)} · ${esc(s.city)}</div></div>
+        <span class="spacer"></span><span class="pill ${a ? "pos" : "acc"}">${a ? "On call" : "Ringing"}</span></div>
+      <div class="topic">${esc(s.topic)}</div>
+      <div class="row">${a
+        ? `<div class="bar"><i id="bar-${s.id}"></i></div><span class="timer" id="t-${s.id}">0:00</span><button class="btn danger" onclick="hangUp('${s.id}')">Hang up</button>`
+        : `<button class="btn primary" onclick="answer('${s.id}')">Answer</button><span class="meta">Plays the real recording</span>`}</div>
+    </div>`
+  }).join("")
+}
+
+function answer(id) {
+  const audio = new Audio(`/samples/${id}.mp3`)
+  active[id] = { audio }
+  renderQueue()
+  audio.ontimeupdate = () => {
+    const bar = document.getElementById(`bar-${id}`), t = document.getElementById(`t-${id}`)
+    if (bar && audio.duration) bar.style.width = `${(audio.currentTime / audio.duration) * 100}%`
+    if (t) t.textContent = `${Math.floor(audio.currentTime / 60)}:${String(Math.floor(audio.currentTime % 60)).padStart(2, "0")}`
+  }
+  audio.onended = () => hangUp(id)
+  audio.play().catch(() => {})
+}
+
+async function hangUp(id) {
+  const a = active[id]
+  if (!a) return
+  a.audio.pause()
+  delete active[id]
+  renderQueue()
+  if (mode === "without") return // today: the call ends and that's it
+  try { await api(`/api/calls/${id}/end`, { method: "POST" }) } catch (e) { alert(e.message) }
+  refresh()
+}
+
+$("#file").onchange = async (e) => {
+  const f = e.target.files[0]
+  if (!f) return
+  const form = new FormData()
+  form.append("file", f)
+  e.target.value = ""
+  try { await api("/api/calls/upload", { method: "POST", body: form }) } catch (err) { alert(err.message) }
+  refresh()
+}
+
+// ── calls + log ─────────────────────────────────────────────
+const sentimentTone = { positive: "pos", negative: "neg" }
+const intentTone = { emergency: "neg", complaint: "warn", incident_report: "warn" }
+const label = (k) => String(k ?? "—").replaceAll("_", " ")
+
+function ticket(c) {
+  const r = c.result
+  if (!r) return ""
+  const s = r.sentiment || {}, e = r.entities || {}
+  const ents = Object.entries(e).filter(([, v]) => v != null && v !== "")
+  return `<div class="ticket">
+    <h3>CRM ticket <span class="pill">${esc(c.call_id)}</span>
+      ${r.intent === "emergency" ? `<span class="pill neg">Route to emergency team</span>` : ""}</h3>
+    <div class="pills">
+      <span class="pill ${intentTone[r.intent] || ""}">${esc(label(r.intent))}</span>
+      <span class="pill ${sentimentTone[s.label] || ""}">${esc(s.label)} ${s.score != null ? (s.score > 0 ? "+" : "") + Number(s.score).toFixed(2) : ""}</span>
+    </div>
+    <dl class="grid2">
+      <dt>Summary</dt><dd>${esc(r.summary)}</dd>
+      ${ents.length ? `<dt>Extracted</dt><dd>${ents.map(([k, v]) => `${esc(label(k))}: <b>${esc(v)}</b>`).join(" · ")}</dd>` : ""}
+    </dl>
+    ${c.transcript ? `<details data-key="tr-${esc(c.call_id)}"><summary>Transcript (${c.transcript.length} lines)</summary>
+      ${c.transcript.map((g) => `<div class="seg"><div class="who">${esc(g.speaker)} · ${Number(g.start_sec ?? 0).toFixed(1)}s</div><div dir="auto">${esc(g.text)}</div></div>`).join("")}
+    </details>` : ""}
+  </div>`
+}
+
+function renderCalls(calls) {
+  if (!calls.length) return
+  $("#calls").innerHTML = calls.map((c) => {
+    const s = c.sample
+    const tone = { done: "pos", failed: "neg", error: "neg", processing: "acc" }[c.status] || ""
+    return `<div class="card">
+      <div class="caller"><div class="avatar">${esc(s.caller[0])}</div>
+        <div style="min-width:0"><div class="name">${esc(s.caller)}</div></div>
+        <span class="spacer"></span><span class="pill ${tone}">${esc(c.status)}</span></div>
+      ${["error", "failed"].includes(c.status) ? `<p class="meta" style="color:var(--neg);margin:8px 0 0">${esc(c.steps.at(-1)?.label)}${c.steps.at(-1)?.detail ? ` — ${esc(c.steps.at(-1).detail)}` : ""}</p>` : ""}
+      ${c.status === "processing" ? `<div class="row"><button class="btn" onclick="pull('${esc(c.call_id)}')">Pull via API</button><span class="meta">or wait for the webhook</span></div>` : ""}
+      ${ticket(c)}
+    </div>`
+  }).join("")
+}
+
+async function pull(id) {
+  try { await api(`/api/calls/${encodeURIComponent(id)}/pull`, { method: "POST" }) } catch (e) { alert(e.message) }
+  refresh()
+}
+
+let lastState = ""
+async function refresh() {
+  // Keep expanded transcripts / log entries open across re-renders.
+  document.querySelectorAll("details[data-key]").forEach((d) => (d.open ? openDetails.add(d.dataset.key) : openDetails.delete(d.dataset.key)))
+  const state = await api("/api/state").catch(() => null)
+  if (!state) return
+  const sig = JSON.stringify(state)
+  if (sig === lastState) return
+  lastState = sig
+  renderCalls(state.calls)
+  document.querySelectorAll("details[data-key]").forEach((d) => (d.open = openDetails.has(d.dataset.key)))
+}
+
+;(async () => {
+  samples = await api("/api/samples")
+  renderQueue()
+  await loadConfig()
+  refresh()
+  setInterval(refresh, 1500)
+})()
+</script>
+</body>
+</html>

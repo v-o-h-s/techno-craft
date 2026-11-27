@@ -1,17 +1,14 @@
-"""Batch processing: storage → STT → Gemini analysis → DB, one worker per call."""
+"""Call processing: storage → clean + chunk → STT → Gemini analysis → DB, one worker per call."""
 
-import io
 import logging
 import time
-from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
-from mutagen import File as MutagenFile
-
 from app.config import get_settings
-from app.db import get_db
-from app.services import analyzer
+from app.db import download_audio, get_db
+from app.services import analyzer, preprocess, webhooks
+from app.services import company as companies
 from app.services.stt import STTError, get_stt
 
 log = logging.getLogger("spectral.pipeline")
@@ -22,52 +19,55 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def audio_duration(audio: bytes) -> float | None:
-    """Reads the container header only; the audio itself is never modified."""
+def submit_calls(call_ids: list[str]) -> None:
+    for cid in call_ids:
+        _executor.submit(_run, cid)
+
+
+def _run(call_id: str) -> None:
     try:
-        f = MutagenFile(io.BytesIO(audio))
-        return round(float(f.info.length), 2) if f and f.info else None
+        process_call(call_id)
     except Exception:
-        return None
-
-
-def submit_batch(batch_id: str, call_ids: list[str]) -> None:
-    get_db().table("batches").update({"status": "processing"}).eq("id", batch_id).execute()
-    futures = [_executor.submit(process_call, cid) for cid in call_ids]
-    _executor.submit(_finalize_when_done, batch_id, futures)
-
-
-def _finalize_when_done(batch_id: str, futures) -> None:
-    for f in futures:
-        try:
-            f.result()
-        except Exception:
-            log.exception("call worker crashed")
-    finalize_batch(batch_id)
+        log.exception("call worker crashed")
+        get_db().table("calls").update(
+            {"status": "failed", "error": "Unexpected processing error.", "processed_at": now_iso()}
+        ).eq("id", call_id).execute()
+    webhooks.notify_call(call_id)
 
 
 def process_call(call_id: str) -> None:
     db = get_db()
     s = get_settings()
     call = db.table("calls").select("*").eq("id", call_id).single().execute().data
+    company = companies.get_company(call.get("company_id"))
     started = time.monotonic()
 
     def fail(msg: str) -> None:
         db.table("calls").update(
             {"status": "failed", "error": msg, "processed_at": now_iso(), "processing_ms": int((time.monotonic() - started) * 1000)}
         ).eq("id", call_id).execute()
-        _bump(call["batch_id"], failed=True)
 
     try:
-        audio = db.storage.from_(s.audio_bucket).download(call["storage_path"])
+        audio = download_audio(call["storage_path"])
     except Exception as e:
         return fail(f"Could not read the uploaded audio: {e}")
 
     db.table("calls").update({"status": "transcribing"}).eq("id", call_id).execute()
+    engine = get_stt()
+    stt_audio, stt_name, stt_mime, chunks = audio, call["filename"], call["mime_type"] or "audio/mpeg", None
+    prep = _prepare(call_id, audio)
+    if prep:
+        if prep.stats["speech_sec"] < MIN_SPEECH_S:
+            return fail("No speech was detected in this recording.")
+        stt_audio, stt_name, stt_mime = prep.mp3(), "cleaned.mp3", "audio/mpeg"
+        if engine.uses_chunks:
+            chunks = [{**c, "audio": prep.wav(c["start"], c["end"])} for c in prep.chunks]
     try:
-        stt = get_stt().transcribe(audio, call["filename"], call["mime_type"] or "audio/mpeg", call["duration_sec"])
+        stt = engine.transcribe(stt_audio, stt_name, stt_mime, call["duration_sec"], company, chunks=chunks)
     except STTError as e:
         return fail(str(e))
+    if prep and stt.get("chunk_texts"):
+        _save_chunks(call_id, prep.chunks, stt["chunk_texts"])
     if not stt["text"].strip() or not stt["segments"]:
         return fail("No speech could be recognised in this recording.")
 
@@ -77,7 +77,7 @@ def process_call(call_id: str) -> None:
     ).eq("id", call_id).execute()
 
     try:
-        a = analyzer.analyze_call(segments)
+        a = analyzer.analyze_call(segments, company)
     except analyzer.AnalysisError as e:
         _save_segments(call_id, segments, [])
         return fail(f"Transcribed, but analysis failed: {e}")
@@ -92,14 +92,11 @@ def process_call(call_id: str) -> None:
             "language_mix": a.get("language_mix"),
             "sentiment": a.get("sentiment"),
             "sentiment_score": _clamp(a.get("sentiment_score"), -1, 1),
-            "satisfaction": a.get("satisfaction"),
-            "satisfaction_score": _int(a.get("satisfaction_score")),
             "purpose": a.get("purpose"),
             "purpose_detail": a.get("purpose_detail"),
             "summary": a.get("summary"),
             "keywords": a.get("keywords") or [],
-            "urgency": a.get("urgency"),
-            "resolution": a.get("resolution"),
+            "intent": a.get("intent"),
             "emotions": a.get("emotions"),
             "action_items": a.get("action_items") or [],
             "agent_score": _int(a.get("agent_score")),
@@ -109,7 +106,37 @@ def process_call(call_id: str) -> None:
             "processed_at": now_iso(),
         }
     ).eq("id", call_id).execute()
-    _bump(call["batch_id"], failed=False)
+
+
+MIN_SPEECH_S = 0.5
+
+
+def _prepare(call_id: str, audio: bytes) -> preprocess.Prepared | None:
+    """Cleans and chunks the recording; on failure the STT gets the original and the reason is kept on the call."""
+    if not preprocess.available():
+        get_db().table("calls").update({"preprocessing": {"skipped": "ffmpeg is not installed"}}).eq("id", call_id).execute()
+        return None
+    try:
+        prep = preprocess.prepare(audio)
+    except preprocess.PreprocessError as e:
+        log.warning("preprocessing failed for call %s: %s", call_id, e)
+        get_db().table("calls").update({"preprocessing": {"error": str(e)}}).eq("id", call_id).execute()
+        return None
+    get_db().table("calls").update({"preprocessing": prep.stats}).eq("id", call_id).execute()
+    _save_chunks(call_id, prep.chunks)
+    return prep
+
+
+def _save_chunks(call_id: str, chunks: list[dict], texts: list[str] | None = None) -> None:
+    rows = [
+        {"call_id": call_id, "idx": c["idx"], "start_sec": c["start"], "end_sec": c["end"], "speech_sec": c["speech_sec"],
+         "text": texts[i] if texts and i < len(texts) else None}
+        for i, c in enumerate(chunks)
+    ]
+    db = get_db()
+    db.table("call_chunks").delete().eq("call_id", call_id).execute()
+    if rows:
+        db.table("call_chunks").insert(rows).execute()
 
 
 def _save_segments(call_id: str, segments: list[dict], meta: list[dict]) -> None:
@@ -134,48 +161,6 @@ def _save_segments(call_id: str, segments: list[dict], meta: list[dict]) -> None
     db.table("segments").delete().eq("call_id", call_id).execute()
     if rows:
         db.table("segments").insert(rows).execute()
-
-
-def _bump(batch_id: str, failed: bool) -> None:
-    get_db().rpc("bump_batch_progress", {"p_batch_id": batch_id, "p_failed": failed}).execute()
-
-
-def finalize_batch(batch_id: str) -> None:
-    db = get_db()
-    calls = db.table("calls").select("*").eq("batch_id", batch_id).execute().data
-    done = [c for c in calls if c["status"] == "done"]
-    failed = [c for c in calls if c["status"] == "failed"]
-    status = "completed" if not failed else ("failed" if not done else "partial")
-    insights = None
-    if done:
-        stats = batch_stats(done)
-        try:
-            insights = {"stats": stats, **analyzer.analyze_batch(stats, done)}
-        except analyzer.AnalysisError as e:
-            insights = {"stats": stats, "error": str(e)}
-    db.table("batches").update(
-        {
-            "status": status,
-            "processed_files": len(done) + len(failed),
-            "failed_files": len(failed),
-            "insights": insights,
-            "completed_at": now_iso(),
-        }
-    ).eq("id", batch_id).execute()
-
-
-def batch_stats(calls: list[dict]) -> dict:
-    n = len(calls)
-    sat = [c["satisfaction_score"] for c in calls if c.get("satisfaction_score") is not None]
-    return {
-        "calls": n,
-        "avg_satisfaction": round(sum(sat) / len(sat), 1) if sat else None,
-        "sentiment": dict(Counter(c.get("sentiment") for c in calls)),
-        "purpose": dict(Counter(c.get("purpose") for c in calls).most_common()),
-        "urgency": dict(Counter(c.get("urgency") for c in calls)),
-        "resolution": dict(Counter(c.get("resolution") for c in calls)),
-        "language": dict(Counter(c.get("dominant_language") for c in calls)),
-    }
 
 
 def _clamp(v, lo, hi):

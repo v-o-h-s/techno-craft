@@ -14,10 +14,14 @@ class Settings(BaseSettings):
     jwt_ttl_hours: int = 72
     cookie_name: str = "spectral_token"
 
-    # Speech-to-text: "mock" until the trained model's container is ready, then "http".
+    # Speech-to-text: "openrouter" (Gemini via OpenRouter), "mock", or "http" once
+    # the trained model's container is ready.
     stt_provider: str = "mock"
     stt_url: str = "http://localhost:9000/transcribe"
     stt_timeout_s: float = 600
+    openrouter_base_url: str = "https://openrouter.ai/api/v1"
+    openrouter_api_key: str = ""
+    openrouter_stt_model: str = "google/gemini-3-flash-preview"
 
     # Analysis LLM, reached through 9router's OpenAI-compatible endpoint.
     llm_base_url: str = "http://localhost:20128/v1"
@@ -26,7 +30,11 @@ class Settings(BaseSettings):
     llm_timeout_s: float = 180
 
     max_upload_mb: int = 100
+    max_upload_total_mb: int = 500
+    max_files_per_upload: int = 200
     worker_concurrency: int = 4
+    # Local development only: lets webhooks target http:// and localhost/private addresses.
+    webhook_allow_private: bool = False
     cors_origins: str = "http://localhost:3000"
 
 

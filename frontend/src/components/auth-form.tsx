@@ -35,8 +35,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         password,
         ...(isLogin ? {} : { full_name: fullName.trim() || undefined }),
       })
-      const next = params.get("next")
-      router.replace(next && next.startsWith("/") ? next : "/")
+      // New accounts set up their company first; the shell sends existing ones there too if needed.
+      router.replace(isLogin ? safeNext(params.get("next")) : "/onboarding")
       router.refresh()
     } catch (err) {
       setError(err instanceof Error ? err.message : t("auth.error"))
@@ -117,6 +117,17 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       </p>
     </div>
   )
+}
+
+/** Only same-origin paths: rejects "//host", "/\host" and absolute URLs. */
+function safeNext(next: string | null): string {
+  if (!next || !/^\/(?![/\\])/.test(next)) return "/"
+  try {
+    const url = new URL(next, window.location.origin)
+    return url.origin === window.location.origin ? url.pathname + url.search + url.hash : "/"
+  } catch {
+    return "/"
+  }
 }
 
 const inputCls =

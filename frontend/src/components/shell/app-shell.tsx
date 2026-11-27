@@ -3,11 +3,12 @@
 import {
   AudioLines,
   BookOpen,
+  Building2,
   ChartColumnBig,
   Check,
   ChevronsUpDown,
+  Code2,
   Globe,
-  Layers,
   LogOut,
   Moon,
   PanelLeft,
@@ -19,7 +20,6 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useTheme } from "next-themes"
 import { createContext, useContext, useEffect, useState } from "react"
-import useSWR from "swr"
 
 import { LanguageSwitcher } from "@/components/language-switcher"
 import { SpectralLogo, SpectralMark } from "@/components/logo"
@@ -35,16 +35,21 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { LOCALES } from "@/i18n/config"
 import { useI18n } from "@/i18n/provider"
-import { fetcher, postJson, type User } from "@/lib/api"
+import { CompanyAvatar } from "@/components/spectral/company-form"
+import { postJson } from "@/lib/api"
+import { useCompany, useMe } from "@/lib/company"
 import { cn } from "@/lib/utils"
 
 const NAV = [
   { href: "/", label: "nav.speechToText", icon: AudioLines },
-  { href: "/batches", label: "nav.batches", icon: Layers },
   { href: "/calls", label: "nav.calls", icon: Phone },
   { href: "/analytics", label: "nav.analytics", icon: ChartColumnBig },
 ]
-const WORKSPACE = [{ href: "/model", label: "nav.model", icon: BookOpen }]
+const WORKSPACE = [
+  { href: "/settings", label: "nav.company", icon: Building2 },
+  { href: "/developers", label: "nav.developers", icon: Code2 },
+  { href: "/model", label: "nav.model", icon: BookOpen },
+]
 
 export type Crumb = { label: string; href?: string }
 const CrumbCtx = createContext<(c: Crumb[]) => void>(() => {})
@@ -57,6 +62,8 @@ export function useBreadcrumbs(crumbs: Crumb[]) {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const router = useRouter()
+  const { data: me } = useMe()
   const [collapsed, setCollapsed] = useState(false)
   const [crumbs, setCrumbs] = useState<Crumb[]>([])
   const [searchOpen, setSearchOpen] = useState(false)
@@ -71,6 +78,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     window.addEventListener("keydown", onKey)
     return () => window.removeEventListener("keydown", onKey)
   }, [])
+
+  // Every account belongs to a company; until it has one, onboarding comes first.
+  const needsCompany = !!me && !me.company
+  useEffect(() => {
+    if (needsCompany) router.replace("/onboarding")
+  }, [needsCompany, router])
+  if (needsCompany) return null
 
   return (
     <CrumbCtx.Provider value={setCrumbs}>
@@ -108,6 +122,7 @@ function Sidebar({ collapsed }: { collapsed: boolean }) {
         </Link>
       </div>
       <nav className="flex flex-1 flex-col gap-5 overflow-y-auto px-3 pt-2">
+        <CompanyCard collapsed={collapsed} />
         <NavGroup items={NAV} isActive={isActive} collapsed={collapsed} />
         <div>
           {!collapsed && <p className="text-subtle mb-1.5 px-2 text-xs font-medium">{t("nav.workspace")}</p>}
@@ -115,10 +130,32 @@ function Sidebar({ collapsed }: { collapsed: boolean }) {
         </div>
       </nav>
       <div className="flex flex-col gap-2 p-3">
-        {!collapsed && <EngineCard />}
         <UserMenu collapsed={collapsed} />
       </div>
     </aside>
+  )
+}
+
+function CompanyCard({ collapsed }: { collapsed: boolean }) {
+  const { tl } = useI18n()
+  const company = useCompany()
+  return (
+    <Link
+      href="/settings"
+      title={company?.name}
+      className={cn(
+        "focus-ring hover:bg-gray-alpha-100 flex items-center gap-2.5 rounded-xl border border-gray-alpha-200 p-2 transition-colors",
+        collapsed && "justify-center border-transparent p-1",
+      )}
+    >
+      <CompanyAvatar company={company} className="size-8 rounded-lg" />
+      {!collapsed && (
+        <span className="min-w-0 flex-1">
+          <span dir="auto" className="block truncate text-start text-sm font-medium">{company?.name ?? "…"}</span>
+          <span className="text-muted-foreground block truncate text-xs">{company ? tl("industry", company.industry).split(" · ")[0] : ""}</span>
+        </span>
+      )}
+    </Link>
   )
 }
 
@@ -166,35 +203,11 @@ function NavGroup({
   )
 }
 
-function EngineCard() {
-  const { t } = useI18n()
-  const { data, error } = useSWR<{ ok: boolean; stt_provider: string; llm_model: string }>("/api/health", fetcher, {
-    refreshInterval: 30000,
-  })
-  const online = !!data?.ok && !error
-  return (
-    <div className="bg-surface rounded-2xl p-3">
-      <div className="flex items-center gap-2 text-sm font-medium">
-        <span className={cn("size-1.5 rounded-full", online ? "bg-positive" : "bg-negative")} />
-        {online ? t("shell.enginesOnline") : t("shell.apiOffline")}
-      </div>
-      <dl className="text-muted-foreground mt-2 grid grid-cols-[auto_1fr] gap-x-2 gap-y-0.5 text-xs">
-        <dt>{t("shell.speech")}</dt>
-        <dd className="text-foreground truncate text-end">
-          {data ? (data.stt_provider === "mock" ? t("shell.mockEngine") : t("shell.spectralAsr")) : "—"}
-        </dd>
-        <dt>{t("shell.analysis")}</dt>
-        <dd className="text-foreground truncate text-end">{data ? data.llm_model.replace(/^ag\//, "") : "—"}</dd>
-      </dl>
-    </div>
-  )
-}
-
 function UserMenu({ collapsed }: { collapsed: boolean }) {
   const router = useRouter()
   const { theme, setTheme } = useTheme()
   const { t, locale, setLocale } = useI18n()
-  const { data: user } = useSWR<User>("/api/auth/me", fetcher)
+  const { data: user } = useMe()
   const initials = (user?.full_name || user?.username || "?").slice(0, 1).toUpperCase()
 
   async function signOut() {

@@ -4,14 +4,39 @@
     {
       "name": "backend",
       "runtimeExecutable": "uv",
-      "runtimeArgs": ["run", "--directory", "backend", "uvicorn", "app.main:app", "--port", "8000", "--reload", "--app-dir", "."],
+      "runtimeArgs": [
+        "run",
+        "--directory",
+        "backend",
+        "uvicorn",
+        "app.main:app",
+        "--port",
+        "8000",
+        "--reload",
+        "--app-dir",
+        "."
+      ],
       "port": 8000
     },
     {
       "name": "frontend",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--dir", "frontend", "dev"],
+      "runtimeArgs": [
+        "--dir",
+        "frontend",
+        "dev"
+      ],
       "port": 3000
+    },
+    {
+      "name": "simulator",
+      "runtimeExecutable": "uv",
+      "runtimeArgs": [
+        "run",
+        "simulator/app.py"
+      ],
+      "port": 8766,
+      "autoPort": false
     }
   ]
 }

@@ -4,13 +4,15 @@ import { ArrowUp, FileAudio, FolderOpen, Languages, Mic, Square, Upload, X } fro
 import { useRouter } from "next/navigation"
 import { useCallback, useEffect, useRef, useState } from "react"
 import { toast } from "sonner"
+import { useSWRConfig } from "swr"
 
 import { AudioPlayerButton, AudioPlayerProvider } from "@/components/ui/audio-player"
 import { LiveWaveform } from "@/components/ui/live-waveform"
 import { ShimmeringText } from "@/components/ui/shimmering-text"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
+import { isCallsKey } from "@/components/spectral/calls-table"
 import { useI18n } from "@/i18n/provider"
-import { uploadBatch } from "@/lib/api"
+import { uploadCalls } from "@/lib/api"
 import { bytes, clock } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
@@ -32,10 +34,10 @@ function validate(file: File, t: T): string | null {
 export function UploadCard() {
   const { t, duration: fmtDuration } = useI18n()
   const router = useRouter()
+  const { mutate } = useSWRConfig()
   const inputRef = useRef<HTMLInputElement>(null)
   const folderRef = useRef<HTMLInputElement>(null)
   const [files, setFiles] = useState<Staged[]>([])
-  const [name, setName] = useState("")
   const [dragging, setDragging] = useState(false)
   const [progress, setProgress] = useState<number | null>(null)
   const [recording, setRecording] = useState(false)
@@ -116,15 +118,21 @@ export function UploadCard() {
     if (!valid.length || busy) return
     setProgress(0)
     try {
-      const res = await uploadBatch(
+      const res = await uploadCalls(
         valid.map((f) => f.file),
-        name,
         setProgress,
       )
       res.rejected.forEach((r) => toast.error(`${r.filename}: ${r.error}`))
-      toast.success(t("upload.queued", { n: res.accepted }))
       files.forEach((f) => URL.revokeObjectURL(f.url))
-      router.push(`/batches/${res.batch_id}`)
+      if (res.call_ids.length === 1) {
+        router.push(`/calls/${res.call_ids[0]}`)
+        return
+      }
+      // Several recordings: stay here and watch them fill in the recent calls list.
+      toast.success(t("upload.queuedMany", { n: res.accepted }))
+      setFiles([])
+      setProgress(null)
+      mutate(isCallsKey)
     } catch (e) {
       const err = e as Error & { detail?: { rejected?: { filename: string; error: string }[] } }
       err.detail?.rejected?.forEach((r) => toast.error(`${r.filename}: ${r.error}`))
@@ -234,13 +242,6 @@ export function UploadCard() {
             </TooltipTrigger>
             <TooltipContent>{t("upload.autoDetectTip")}</TooltipContent>
           </Tooltip>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder={t("upload.batchName")}
-            disabled={busy}
-            className="placeholder:text-subtle hover:bg-gray-alpha-100 focus-visible:bg-background h-8 w-[200px] rounded-[10px] bg-transparent px-2.5 text-sm outline-none focus-visible:ring-1 focus-visible:ring-gray-alpha-200"
-          />
           <div className="ms-auto flex items-center gap-3">
             {busy ? (
               <ShimmeringText

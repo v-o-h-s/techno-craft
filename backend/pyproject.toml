@@ -9,9 +9,20 @@ dependencies = [
     "fastapi>=0.165.0",
     "httpx>=0.28.1",
     "mutagen>=1.48.1",
+    "numpy>=2.5.5",
+    "onnxruntime>=1.32.0",
     "pydantic-settings>=2.16.3",
     "pyjwt>=2.15.1",
     "python-multipart>=0.0.34",
     "supabase>=2.34.1",
     "uvicorn[standard]>=0.54.0",
 ]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

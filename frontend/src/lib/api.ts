@@ -43,17 +43,15 @@ export function postJson<T>(path: string, body?: unknown) {
 }
 
 /** Upload with progress, which fetch() can't report. */
-export function uploadBatch(
+export function uploadCalls(
   files: File[],
-  name: string,
   onProgress: (pct: number) => void,
-): Promise<{ batch_id: string; accepted: number; rejected: Rejected[] }> {
+): Promise<{ call_ids: string[]; accepted: number; rejected: Rejected[] }> {
   return new Promise((resolve, reject) => {
     const form = new FormData()
     files.forEach((f) => form.append("files", f, f.name))
-    if (name.trim()) form.append("name", name.trim())
     const xhr = new XMLHttpRequest()
-    xhr.open("POST", "/api/batches")
+    xhr.open("POST", "/api/calls")
     xhr.withCredentials = true
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(Math.round((e.loaded / e.total) * 100))
     xhr.onload = () => {
@@ -75,13 +73,42 @@ export function uploadBatch(
 
 export type Sentiment = "positive" | "neutral" | "negative"
 export type CallStatus = "queued" | "transcribing" | "analyzing" | "done" | "failed"
-export type BatchStatus = "pending" | "processing" | "completed" | "partial" | "failed"
 
 export interface User {
   id: string
   username: string
   full_name: string | null
   role: string
+  company_id: string | null
+  company_role: "owner" | "member" | null
+  company: Company | null
+}
+
+export interface Category {
+  key: string
+  /** Set for categories the company typed itself; preset ones are translated by key. */
+  label?: string
+}
+
+export interface Company {
+  id: string
+  name: string
+  industry: string
+  country: string | null
+  languages: string[]
+  description: string | null
+  support_line: string | null
+  has_logo: boolean
+  logo_version: string | null
+  categories: Category[]
+  created_at: string
+}
+
+export interface CompanyPresets {
+  default_industry: string
+  default_languages: string[]
+  languages: string[]
+  industries: { key: string; categories: string[] }[]
 }
 
 export interface Rejected {
@@ -89,23 +116,8 @@ export interface Rejected {
   error: string
 }
 
-export interface BatchSummary {
-  id: string
-  name: string
-  status: BatchStatus
-  total_files: number
-  processed_files: number
-  failed_files: number
-  created_at: string
-  completed_at: string | null
-  total_duration_sec: number
-  avg_satisfaction: number | null
-  negative: number
-}
-
 export interface CallRow {
   id: string
-  batch_id?: string
   filename: string
   status: CallStatus
   error?: string | null
@@ -114,35 +126,18 @@ export interface CallRow {
   dominant_language: string | null
   sentiment: Sentiment | null
   sentiment_score?: number | null
-  satisfaction?: string | null
-  satisfaction_score: number | null
   purpose: string | null
   purpose_detail?: string | null
   summary: string | null
-  urgency: string | null
-  resolution: string | null
+  intent: string | null
   agent_score?: number | null
   keywords?: string[] | null
   processing_ms?: number | null
   created_at: string
   processed_at?: string | null
-  batches?: { name: string } | null
-}
-
-export interface BatchInsights {
-  stats?: Record<string, unknown>
-  error?: string
-  headline?: string
-  key_findings?: string[]
-  top_issues?: { issue: string; calls: number; severity: string }[]
-  recommendations?: string[]
-  risk_alerts?: string[]
-  agent_coaching?: string[]
-}
-
-export interface BatchDetail extends Omit<BatchSummary, "total_duration_sec" | "avg_satisfaction" | "negative"> {
-  insights: BatchInsights | null
-  calls: CallRow[]
+  /** "api" when the company's own system sent it through /v1/calls. */
+  source?: "upload" | "api" | null
+  external_id?: string | null
 }
 
 export interface Segment {
@@ -176,13 +171,11 @@ export interface CallDetail extends CallRow {
   stt_engine: string | null
   stt_confidence: number | null
   language_mix: Record<string, number> | null
-  emotions: Record<string, number> | null
   action_items: string[] | null
   analysis: CallAnalysis | null
   analysis_model: string | null
   mime_type: string | null
   segments: Segment[]
-  batch: { id: string; name: string }
 }
 
 export interface Dist {
@@ -197,36 +190,21 @@ export interface Analytics {
     analyzed_calls: number
     failed_calls: number
     in_progress: number
-    total_batches: number
     total_duration_sec: number
     avg_duration_sec: number | null
-    avg_satisfaction: number | null
-    satisfaction_rate: number | null
     negative_rate: number | null
     avg_sentiment: number | null
-    resolution_rate: number | null
-    escalation_rate: number | null
-    critical_calls: number
+    complaint_rate: number | null
     avg_agent_score: number | null
-    avg_processing_ms: number | null
-    avg_stt_confidence: number | null
-    code_switching_rate: number | null
   }
   sentiment: Dist[]
-  satisfaction: Dist[]
-  urgency: Dist[]
-  resolution: Dist[]
-  language: Dist[]
-  language_share: Record<string, number | null>
-  code_switching: { key: string; count: number }[]
+  intent: Dist[]
   trajectory: { key: string; count: number }[]
   purposes: {
     key: string
     count: number
     pct: number | null
-    avg_satisfaction: number | null
     negative_rate: number | null
-    resolution_rate: number | null
     avg_duration_sec: number | null
   }[]
   timeseries: {
@@ -235,28 +213,35 @@ export interface Analytics {
     positive: number
     neutral: number
     negative: number
-    avg_satisfaction: number | null
     avg_agent_score: number | null
   }[]
-  heatmap: { weekday: number; hour: number; count: number }[]
   keywords: { word: string; count: number }[]
   risk_flags: { key: string; count: number }[]
-  emotions: Record<string, number | null>
-  satisfaction_histogram: { range: string; count: number }[]
-  batches: {
-    id: string
-    name: string
-    created_at: string
-    status: BatchStatus
-    calls: number
-    analyzed: number
-    avg_satisfaction: number | null
-    negative_rate: number | null
-    resolution_rate: number | null
-    avg_agent_score: number | null
-    critical: number
-    top_purpose: string | null
-    total_duration_sec: number
-  }[]
-  attention: (Pick<CallRow, "id" | "filename" | "purpose" | "sentiment" | "satisfaction_score" | "urgency" | "resolution" | "summary" | "created_at"> & { batch_id: string })[]
+}
+
+export interface ApiKey {
+  id: string
+  name: string
+  prefix: string
+  created_at: string
+  last_used_at: string | null
+  /** Only present in the response that created the key. */
+  key?: string
+}
+
+export interface WebhookDelivery {
+  id: number
+  call_id: string | null
+  event: string
+  status_code: number | null
+  error: string | null
+  attempts: number
+  duration_ms: number | null
+  created_at: string
+}
+
+export interface WebhookConfig {
+  url: string | null
+  secret: string | null
+  deliveries: WebhookDelivery[]
 }

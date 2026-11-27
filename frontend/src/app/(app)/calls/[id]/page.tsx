@@ -1,8 +1,7 @@
 "use client"
 
-import { AlertTriangle, Download, Languages, Loader2, RotateCcw } from "lucide-react"
-import Link from "next/link"
-import { useParams } from "next/navigation"
+import { AlertTriangle, Download, Languages, Loader2, RotateCcw, Trash2 } from "lucide-react"
+import { useParams, useRouter } from "next/navigation"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
 import useSWR from "swr"
@@ -10,17 +9,11 @@ import useSWR from "swr"
 import { useBreadcrumbs } from "@/components/shell/app-shell"
 import {
   CallStatusPill,
-  Meter,
   PageHeader,
   Pill,
-  resolutionTone,
-  scoreTone,
   SentimentBadge,
-  sentimentTone,
-  urgencyTone,
-  Dot,
+  intentTone,
 } from "@/components/spectral/bits"
-import { StackedBar } from "@/components/spectral/charts"
 import {
   AudioPlayerButton,
   AudioPlayerDuration,
@@ -39,8 +32,9 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { ShimmeringText } from "@/components/ui/shimmering-text"
 import { Skeleton } from "@/components/ui/skeleton"
+import { usePurposeLabel } from "@/lib/company"
 import { useI18n } from "@/i18n/provider"
-import { fetcher, postJson, type CallDetail, type Segment } from "@/lib/api"
+import { api, fetcher, postJson, type CallDetail, type Segment } from "@/lib/api"
 import { clock, isRtl } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
@@ -48,6 +42,7 @@ const WORKING = ["queued", "transcribing", "analyzing"]
 
 export default function CallPage() {
   const { id } = useParams<{ id: string }>()
+  const router = useRouter()
   const { t, ago, duration } = useI18n()
   const { data: call, error, mutate } = useSWR<CallDetail>(`/api/calls/${id}`, fetcher, {
     refreshInterval: (d) => (!d || WORKING.includes(d.status) ? 2000 : 0),
@@ -58,8 +53,7 @@ export default function CallPage() {
   const [translate, setTranslate] = useState(false)
   const [retrying, setRetrying] = useState(false)
   useBreadcrumbs([
-    { label: t("nav.batches"), href: "/batches" },
-    ...(call ? [{ label: call.batch.name, href: `/batches/${call.batch.id}` }] : []),
+    { label: t("nav.calls"), href: "/calls" },
     { label: call?.filename ?? "…" },
   ])
 
@@ -73,6 +67,17 @@ export default function CallPage() {
       toast.error((e as Error).message)
     } finally {
       setRetrying(false)
+    }
+  }
+
+  async function remove() {
+    if (!call || !confirm(t("callsPage.confirmDelete", { name: call.filename }))) return
+    try {
+      await api(`/api/calls/${id}`, { method: "DELETE" })
+      toast.success(t("callsPage.deleted"))
+      router.replace("/calls")
+    } catch (e) {
+      toast.error((e as Error).message)
     }
   }
 
@@ -95,18 +100,11 @@ export default function CallPage() {
         <PageHeader
           title={
             <span className="flex items-center gap-3">
-              <span className="truncate">{call.filename}</span>
+              <span dir="auto" className="truncate">{call.filename}</span>
               <CallStatusPill status={call.status} />
             </span>
           }
-          description={
-            <>
-              <Link href={`/batches/${call.batch.id}`} className="text-foreground underline underline-offset-2">
-                {call.batch.name}
-              </Link>
-              {` · ${duration(call.duration_sec)} · ${t("call.uploaded", { ago: ago(call.created_at) })}`}
-            </>
-          }
+          description={`${duration(call.duration_sec)} · ${t("call.uploaded", { ago: ago(call.created_at) })}`}
           actions={
             <>
               {call.segments.some((s) => s.translation_en) && (
@@ -142,6 +140,9 @@ export default function CallPage() {
                   ))}
                 </DropdownMenuContent>
               </DropdownMenu>
+              <button onClick={remove} aria-label={t("callsPage.delete")} className={cn(outlineBtn, "w-8 justify-center px-0")}>
+                <Trash2 className="size-4" />
+              </button>
             </>
           }
         />
@@ -205,7 +206,7 @@ function PlayerBar({ src, id }: { src?: string; id: string }) {
 }
 
 function Transcript({ segments, translate }: { segments: Segment[]; translate: boolean }) {
-  const { t, tl } = useI18n()
+  const { t } = useI18n()
   const player = useAudioPlayer()
   const time = useAudioPlayerTime()
   const listRef = useRef<HTMLOListElement>(null)
@@ -252,15 +253,6 @@ function Transcript({ segments, translate }: { segments: Segment[]; translate: b
                 {s.text}
               </p>
               {translate && s.translation_en && <p dir="ltr" lang="en" className="text-muted-foreground mt-1 text-start text-sm leading-6">{s.translation_en}</p>}
-              <div className="mt-1.5 flex gap-1.5 opacity-70 transition-opacity group-hover:opacity-100">
-                {s.language && <Pill>{tl("language", s.language)}</Pill>}
-                {s.sentiment && s.sentiment !== "neutral" && (
-                  <Pill tone={sentimentTone(s.sentiment)}>
-                    <Dot tone={sentimentTone(s.sentiment)} />
-                    {tl("enum", s.sentiment)}
-                  </Pill>
-                )}
-              </div>
             </div>
           </li>
         )
@@ -289,6 +281,7 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
 
 function AnalysisPanel({ call, working }: { call: CallDetail; working: boolean }) {
   const { t, tl, locale } = useI18n()
+  const purposeLabel = usePurposeLabel()
   if (working || call.status === "failed" || !call.summary) {
     return (
       <aside className="rounded-2xl border border-gray-alpha-200 p-5">
@@ -301,8 +294,6 @@ function AnalysisPanel({ call, working }: { call: CallDetail; working: boolean }
   }
   const a = call.analysis ?? {}
   const ent = a.customer_entities ?? {}
-  const mix = Object.entries(call.language_mix ?? {}).map(([key, v]) => ({ key, count: Math.round(Number(v) * 100) }))
-  const emotions = Object.entries(call.emotions ?? {}).sort((x, y) => Number(y[1]) - Number(x[1]))
 
   return (
     <aside className="h-fit rounded-2xl border border-gray-alpha-200 p-5 lg:sticky lg:top-[66px]">
@@ -311,29 +302,26 @@ function AnalysisPanel({ call, working }: { call: CallDetail; working: boolean }
         {locale !== "en" && <p className="text-subtle mt-1.5 text-xs">{t("call.aiNote")}</p>}
       </Block>
 
-      <Block title={t("call.customerSatisfaction")}>
-        <div className="flex items-end justify-between">
-          <span className="font-heading tabular text-4xl leading-none tracking-[-0.02em]">{call.satisfaction_score ?? "—"}</span>
-          <Pill tone={sentimentTone(call.satisfaction)}>{tl("enum", call.satisfaction)}</Pill>
+      <Block title={t("call.sentiment")}>
+        <div className="flex items-center justify-between">
+          <SentimentBadge value={call.sentiment} />
+          {call.sentiment_score != null && (
+            <span dir="ltr" className="tabular text-muted-foreground text-sm">
+              {(call.sentiment_score > 0 ? "+" : "") + Number(call.sentiment_score).toFixed(2)}
+            </span>
+          )}
         </div>
-        <Meter value={call.satisfaction_score} tone={scoreTone(call.satisfaction_score)} className="mt-3" />
         <div className="mt-3">
-          <Row k={t("call.sentiment")}>
-            <SentimentBadge value={call.sentiment} />
-          </Row>
           <Row k={t("call.mood")}>{tl("enum", a.sentiment_trajectory)}</Row>
         </div>
       </Block>
 
       <Block title={t("call.purpose")}>
-        <p className="text-sm font-medium">{tl("purpose", call.purpose)}</p>
+        <p className="text-sm font-medium">{purposeLabel(call.purpose)}</p>
         <p dir="ltr" lang="en" className="text-muted-foreground mt-1 text-start text-sm leading-relaxed">{call.purpose_detail}</p>
         <div className="mt-3">
-          <Row k={t("call.urgency")}>
-            <Pill tone={urgencyTone(call.urgency)}>{tl("enum", call.urgency)}</Pill>
-          </Row>
-          <Row k={t("call.outcome")}>
-            <Pill tone={resolutionTone(call.resolution)}>{tl("enum", call.resolution)}</Pill>
+          <Row k={t("call.intent")}>
+            {call.intent ? <Pill tone={intentTone(call.intent)}>{tl("intent", call.intent)}</Pill> : "—"}
           </Row>
         </div>
       </Block>
@@ -363,38 +351,6 @@ function AnalysisPanel({ call, working }: { call: CallDetail; working: boolean }
         </Block>
       )}
 
-      <Block title={t("call.emotions")}>
-        <ul className="flex flex-col gap-2">
-          {emotions.map(([k, v]) => (
-            <li key={k} className="grid grid-cols-[84px_1fr_32px] items-center gap-2 text-sm">
-              <span className="text-muted-foreground">{tl("enum", k)}</span>
-              <Meter value={Number(v) * 100} tone={k === "anger" || k === "frustration" ? "negative" : k === "anxiety" ? "warning" : k === "satisfaction" ? "positive" : "neutral"} />
-              <span className="tabular text-end text-xs">{Math.round(Number(v) * 100)}</span>
-            </li>
-          ))}
-        </ul>
-      </Block>
-
-      <Block title={t("call.language")}>
-        <Row k={t("call.dominant")}>{tl("language", call.dominant_language)}</Row>
-        <Row k={t("call.codeSwitching")}>{tl("enum", a.code_switching)}</Row>
-        {mix.length > 0 && (
-          <div className="mt-2">
-            <StackedBar items={mix.filter((m) => m.count > 0)} group="language" />
-          </div>
-        )}
-      </Block>
-
-      {!!call.keywords?.length && (
-        <Block title={t("call.keywords")}>
-          <div className="flex flex-wrap gap-1.5">
-            {call.keywords.map((k) => (
-              <Pill key={k}>{k}</Pill>
-            ))}
-          </div>
-        </Block>
-      )}
-
       {(ent.location || ent.reference_number || ent.amount_da || ent.deadline) && (
         <Block title={t("call.extracted")}>
           {ent.location && <Row k={t("call.location")}>{ent.location}</Row>}
@@ -404,20 +360,6 @@ function AnalysisPanel({ call, working }: { call: CallDetail; working: boolean }
         </Block>
       )}
 
-      <Block title={t("call.agentPerformance")}>
-        <div className="flex items-center gap-3">
-          <span className="font-heading tabular text-2xl leading-none">{call.agent_score ?? "—"}</span>
-          <Meter value={call.agent_score} tone={scoreTone(call.agent_score)} />
-        </div>
-        {a.agent_feedback && <p dir="ltr" lang="en" className="text-muted-foreground mt-2 text-start text-sm leading-relaxed">{a.agent_feedback}</p>}
-      </Block>
-
-      <Block title={t("call.processing")}>
-        <Row k={t("call.speechEngine")}>{call.stt_engine ?? "—"}</Row>
-        <Row k={t("call.confidence")}>{call.stt_confidence != null ? `${Math.round(call.stt_confidence * 100)}%` : "—"}</Row>
-        <Row k={t("call.analysisModel")}>{call.analysis_model?.replace(/^ag\//, "") ?? "—"}</Row>
-        <Row k={t("call.processingTime")}>{call.processing_ms ? `${(call.processing_ms / 1000).toFixed(1)}s` : "—"}</Row>
-      </Block>
     </aside>
   )
 }

@@ -6,11 +6,15 @@ const nextConfig: NextConfig = {
   // The badge collides with the sidebar's user menu in one direction or the other.
   devIndicators: false,
   experimental: {
-    // Batches of call recordings go through the /api rewrite to FastAPI.
+    // Batches of call recordings go through the /api and /v1 rewrites to FastAPI.
     proxyClientMaxBodySize: "500mb",
   },
   async rewrites() {
-    return [{ source: "/api/:path*", destination: `${API_URL}/api/:path*` }];
+    return [
+      { source: "/api/:path*", destination: `${API_URL}/api/:path*` },
+      // Public API for companies' own systems (API-key auth), served on the same origin.
+      { source: "/v1/:path*", destination: `${API_URL}/v1/:path*` },
+    ];
   },
   turbopack: {
     rules: {

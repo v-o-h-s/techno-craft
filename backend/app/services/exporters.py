@@ -16,7 +16,7 @@ def call_txt(call: dict, segments: list[dict]) -> str:
         f"Spectral transcript — {call['filename']}",
         f"Processed: {call.get('processed_at') or '-'}   Engine: {call.get('stt_engine') or '-'}",
         f"Language: {call.get('dominant_language') or '-'}   Purpose: {call.get('purpose') or '-'}",
-        f"Sentiment: {call.get('sentiment') or '-'}   Satisfaction: {call.get('satisfaction_score') or '-'}/100",
+        f"Sentiment: {call.get('sentiment') or '-'} ({call.get('sentiment_score') if call.get('sentiment_score') is not None else '-'})",
         "",
         f"Summary: {call.get('summary') or '-'}",
         "",
@@ -52,19 +52,19 @@ def segments_csv(segments: list[dict]) -> str:
     return "﻿" + buf.getvalue()
 
 
-BATCH_COLUMNS = [
+CALL_COLUMNS = [
     "filename", "status", "duration_sec", "dominant_language", "purpose", "purpose_detail", "sentiment",
-    "sentiment_score", "satisfaction", "satisfaction_score", "urgency", "resolution", "agent_score",
+    "sentiment_score", "intent", "agent_score",
     "summary", "keywords", "error", "processed_at",
 ]
 
 
-def batch_csv(calls: list[dict]) -> str:
+def calls_csv(calls: list[dict]) -> str:
     buf = io.StringIO()
     w = csv.writer(buf)
-    w.writerow(BATCH_COLUMNS + ["transcript"])
+    w.writerow(CALL_COLUMNS + ["transcript"])
     for c in calls:
-        row = [("; ".join(c[k]) if isinstance(c.get(k), list) else c.get(k)) for k in BATCH_COLUMNS]
+        row = [("; ".join(c[k]) if isinstance(c.get(k), list) else c.get(k)) for k in CALL_COLUMNS]
         w.writerow(row + [c.get("transcript")])
     return "﻿" + buf.getvalue()
 

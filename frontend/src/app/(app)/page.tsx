@@ -3,8 +3,8 @@
 import Link from "next/link"
 
 import { useBreadcrumbs } from "@/components/shell/app-shell"
-import { BatchesTable } from "@/components/spectral/batches-table"
 import { PageHeader } from "@/components/spectral/bits"
+import { CallsTable } from "@/components/spectral/calls-table"
 import { UploadCard } from "@/components/spectral/upload-card"
 import { useI18n } from "@/i18n/provider"
 
@@ -27,8 +27,13 @@ export default function TranscribePage() {
       />
       <UploadCard />
       <div className="mt-10">
-        <h2 className="mb-3 text-sm font-medium">{t("upload.recentBatches")}</h2>
-        <BatchesTable limit={8} />
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-sm font-medium">{t("callsPage.recent")}</h2>
+          <Link href="/calls" className="text-muted-foreground hover:text-foreground text-[13px]">
+            {t("nav.calls")} →
+          </Link>
+        </div>
+        <CallsTable query="limit=8" empty={t("callsPage.uploadToStart")} />
       </div>
     </div>
   )

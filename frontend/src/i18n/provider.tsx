@@ -15,7 +15,7 @@ const DICTS: Record<Locale, Dictionary> = { en, fr, ar }
 const DATE_LOCALES: Record<Locale, DateLocale> = { en: enUS, fr: frDate, ar: arDZ }
 
 type Vars = Record<string, string | number>
-export type EnumGroup = "enum" | "purpose" | "language" | "risk" | "status"
+export type EnumGroup = "enum" | "purpose" | "language" | "risk" | "status" | "industry" | "intent"
 
 function lookup(dict: Dictionary, path: string): unknown {
   return path.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], dict)

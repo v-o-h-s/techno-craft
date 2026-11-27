@@ -7,24 +7,15 @@ import time
 import httpx
 
 from app.config import get_settings
+from app.services import company as companies
 
-PURPOSES = [
-    "billing_dispute",
-    "power_outage",
-    "gas_emergency",
-    "meter_issue",
-    "new_connection",
-    "payment_issue",
-    "tariff_information",
-    "damage_compensation",
-    "technical_fault",
-    "staff_complaint",
-    "contract_change",
-    "other",
-]
+INTENTS = ["complaint", "information_request", "service_request", "incident_report", "emergency", "follow_up", "other"]
 
-CALL_PROMPT = """You are a quality analyst for SONELGAZ's 3303 customer call center (Algerian electricity & gas utility).
-Analyse the call transcript below. Speakers talk Algerian Darija (Arabic script), French, or switch between both.
+CALL_PROMPT = """You are a quality analyst for the customer call center of %(company)s.
+Analyse the call transcript below. Speakers talk %(languages)s, often switching between them mid-sentence.
+
+Call purposes this company tracks (key: meaning):
+%(purpose_list)s
 
 Return ONLY a JSON object, no markdown, with exactly these keys:
 {
@@ -34,19 +25,16 @@ Return ONLY a JSON object, no markdown, with exactly these keys:
   "sentiment": "positive" | "neutral" | "negative",            // customer's overall sentiment
   "sentiment_score": -1.0 to 1.0,
   "sentiment_trajectory": "improved" | "stable" | "worsened",  // customer mood from start to end
-  "satisfaction": "satisfied" | "neutral" | "unsatisfied",     // customer satisfaction at the END of the call
-  "satisfaction_score": 0-100,
-  "purpose": one of %(purposes)s,
+  "purpose": one of the purpose keys above, exactly as written,
   "purpose_detail": "one sentence describing why the customer called",
   "summary": "2-3 sentence English summary of the call",
   "keywords": ["5-8 short English keywords"],
   "topics": ["1-4 short topic labels"],
-  "urgency": "low" | "medium" | "high" | "critical",
-  "resolution": "resolved" | "unresolved" | "escalated" | "follow_up",
+  "intent": "complaint" | "information_request" | "service_request" | "incident_report" | "emergency" | "follow_up" | "other",  // what the caller wants from this call
   "emotions": {"anger": 0-1, "frustration": 0-1, "anxiety": 0-1, "satisfaction": 0-1, "calm": 0-1},
   "risk_flags": [zero or more of "safety_hazard", "legal_threat", "churn_risk", "repeat_complaint", "vulnerable_customer", "financial_loss", "public_escalation"],
-  "action_items": ["concrete follow-up actions for SONELGAZ"],
-  "agent_score": 0-100,                                        // politeness, clarity, correctness, resolution
+  "action_items": ["concrete follow-up actions for %(name)s"],
+  "agent_score": 0-100,                                        // politeness, clarity, correctness, helpfulness
   "agent_feedback": "one sentence of coaching feedback for the agent",
   "customer_entities": {"location": string|null, "reference_number": string|null, "amount_da": number|null, "deadline": string|null},
   "segments": [{"idx": 0, "language": "darija"|"french"|"mixed"|"arabic", "sentiment": "positive"|"neutral"|"negative", "translation_en": "English translation"}]
@@ -55,25 +43,6 @@ Return ONLY a JSON object, no markdown, with exactly these keys:
 
 Transcript:
 %(transcript)s"""
-
-BATCH_PROMPT = """You are a customer-service analytics lead at SONELGAZ (3303 call center).
-Below are aggregated statistics and per-call summaries for one batch of analysed calls.
-Return ONLY a JSON object, no markdown:
-{
-  "headline": "one sentence capturing the batch",
-  "key_findings": ["3-5 findings backed by the numbers"],
-  "top_issues": [{"issue": "...", "calls": int, "severity": "low"|"medium"|"high"|"critical"}],
-  "recommendations": ["3-5 concrete operational recommendations"],
-  "risk_alerts": ["calls or patterns needing immediate attention, empty if none"],
-  "agent_coaching": ["1-3 coaching points for the agents"]
-}
-
-Statistics:
-%(stats)s
-
-Calls:
-%(calls)s"""
-
 
 class AnalysisError(Exception):
     pass
@@ -134,19 +103,19 @@ def _parse_json(text: str) -> dict:
         raise AnalysisError(f"Model answer was not valid JSON: {e}") from e
 
 
-def analyze_call(segments: list[dict]) -> dict:
+def analyze_call(segments: list[dict], company: dict | None = None) -> dict:
     transcript = "\n".join(f"[{i}] {s.get('speaker', 'unknown')}: {s['text']}" for i, s in enumerate(segments))
-    result = _parse_json(_chat(CALL_PROMPT % {"purposes": PURPOSES, "transcript": transcript}))
-    if result.get("purpose") not in PURPOSES:
+    cats = companies.categories(company)
+    prompt = CALL_PROMPT % {
+        "company": companies.describe(company),
+        "name": companies.name(company),
+        "languages": companies.languages(company),
+        "purpose_list": "\n".join(f"- {c['key']}: {companies.category_label(c)}" for c in cats),
+        "transcript": transcript,
+    }
+    result = _parse_json(_chat(prompt))
+    if result.get("purpose") not in {c["key"] for c in cats}:
         result["purpose"] = "other"
+    if result.get("intent") not in INTENTS:
+        result["intent"] = "other"
     return result
-
-
-def analyze_batch(stats: dict, calls: list[dict]) -> dict:
-    lines = [
-        f"- {c['filename']}: purpose={c.get('purpose')}, sentiment={c.get('sentiment')}, "
-        f"satisfaction={c.get('satisfaction_score')}, urgency={c.get('urgency')}, "
-        f"resolution={c.get('resolution')} — {c.get('summary')}"
-        for c in calls
-    ]
-    return _parse_json(_chat(BATCH_PROMPT % {"stats": json.dumps(stats, ensure_ascii=False), "calls": "\n".join(lines)}))

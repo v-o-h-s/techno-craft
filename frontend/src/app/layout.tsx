@@ -17,7 +17,7 @@ const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: "Spectral", template: "%s | Spectral" },
-  description: "Darija & French call-center transcription and analytics for SONELGAZ 3303.",
+  description: "Darija & French call-center transcription and analytics for customer service teams.",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

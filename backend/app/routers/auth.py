@@ -5,6 +5,8 @@ from pydantic import BaseModel, Field
 
 from app.config import get_settings
 from app.db import get_db
+from app.routers.company import public
+from app.services import company as companies
 from app.security import CurrentUser, create_token, hash_password, verify_password
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -27,7 +29,7 @@ def _session(response: Response, user: dict) -> dict:
     response.set_cookie(
         s.cookie_name, token, httponly=True, samesite="lax", max_age=s.jwt_ttl_hours * 3600, path="/"
     )
-    return {"access_token": token, "user": {k: user[k] for k in ("id", "username", "full_name", "role")}}
+    return {"access_token": token, "user": {k: user.get(k) for k in ("id", "username", "full_name", "role", "company_id")}}
 
 
 @router.post("/register")
@@ -69,4 +71,6 @@ def logout(response: Response):
 
 @router.get("/me")
 def me(user: dict = CurrentUser):
-    return user
+    """The user plus their company; `company` is null until onboarding is done."""
+    company = companies.get_company(user.get("company_id"))
+    return {**user, "company": public(company) if company else None}
