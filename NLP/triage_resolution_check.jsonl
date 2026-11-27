@@ -1,0 +1,24 @@
+{"call_id":"resolution-check-1","transcript":"رجع الضو après l’intervention","resolution":"restored","evidence":"رجع الضو"}
+{"call_id":"resolution-check-2","transcript":"ما رجعش الضو après l’intervention","resolution":"still_interrupted","evidence":"ما رجعش الضو"}
+{"call_id":"resolution-check-3","transcript":"L’électricité est rétablie depuis midi.","resolution":"restored","evidence":"L’électricité est rétablie"}
+{"call_id":"resolution-check-4","transcript":"Le courant n’est toujours pas revenu depuis l’orage.","resolution":"still_interrupted","evidence":"pas revenu"}
+{"call_id":"resolution-check-5","transcript":"عندنا مازال الغاز مقطوع من البارح.","resolution":"still_interrupted","evidence":"الغاز مقطوع"}
+{"call_id":"resolution-check-6","transcript":"عاد الغاز عندنا مع السبعة.","resolution":"restored","evidence":"عاد الغاز"}
+{"call_id":"resolution-check-7","transcript":"Courant rja3 après le passage de l’équipe.","resolution":"restored","evidence":"Courant rja3"}
+{"call_id":"resolution-check-8","transcript":"Gaz ma rja3 ch après les travaux.","resolution":"still_interrupted","evidence":"ma rja3 ch"}
+{"call_id":"resolution-check-9","transcript":"Est-ce que le courant est revenu chez le voisin ?","resolution":"unknown","evidence":null}
+{"call_id":"resolution-check-10","transcript":"Si le courant est rétabli ce soir, je rappelle.","resolution":"unknown","evidence":null}
+{"call_id":"resolution-check-11","transcript":"وقتاش يرجع الضو للحومة","resolution":"unknown","evidence":null}
+{"call_id":"resolution-check-12","transcript":"Ils disent que le courant va revenir ce soir.","resolution":"unknown","evidence":null}
+{"call_id":"resolution-check-13","transcript":"Personne n’a encore confirmé l’heure de retour du gaz.","resolution":"unknown","evidence":null}
+{"call_id":"resolution-check-14","transcript":"Le technicien est revenu prendre son matériel. La coupure avait été signalée hier.","resolution":"unknown","evidence":null}
+{"call_id":"resolution-check-15","transcript":"Le courant est revenu à 9 h. Le courant est toujours coupé dans notre bloc.","resolution":"unknown","evidence":null}
+{"call_id":"resolution-check-16","transcript":"On est encore sans électricité au rez-de-chaussée.","resolution":"still_interrupted","evidence":"encore sans électricité"}
+{"call_id":"resolution-check-17","transcript":"L’électricité fonctionne de nouveau chez nous.","resolution":"restored","evidence":"fonctionne de nouveau"}
+{"call_id":"resolution-check-18","transcript":"La maison est de nouveau alimentée en gaz.","resolution":"restored","evidence":"alimentée en gaz"}
+{"call_id":"resolution-check-19","transcript":"الضو مازال ما رجعش في la cité.","resolution":"still_interrupted","evidence":"ما رجعش"}
+{"call_id":"resolution-check-20","transcript":"ma rje3ch daw f la rue depuis hier","resolution":"still_interrupted","evidence":"ma rje3ch daw"}
+{"call_id":"resolution-check-21","transcript":"La facture a été réglée hier, je demande le reçu.","resolution":"unknown","evidence":null}
+{"call_id":"resolution-check-22","transcript":"Après le passage, on n'a plus de problème de courant.","resolution":"restored","evidence":"plus de problème de courant"}
+{"call_id":"resolution-check-23","transcript":"Le voisin est encore sans courant, chez moi c’est revenu.","resolution":"unknown","evidence":null}
+{"call_id":"resolution-check-24","transcript":"الضو راه كاين فالدار الحمد لله.","resolution":"restored","evidence":"الضو راه كاين"}

@@ -44,7 +44,7 @@ export default function AnalyticsPage() {
 }
 
 function AnalyticsView() {
-  const { t, tl, duration } = useI18n()
+  const { t, tl, duration, locale } = useI18n()
   useBreadcrumbs([{ label: t("nav.analytics") }])
   const purposeLabel = usePurposeLabel()
   const [range, setRange] = useState("all")
@@ -63,6 +63,10 @@ function AnalyticsView() {
   })
 
   const k = data?.kpis
+  const keywords = data?.keywords.map((keyword) => ({
+    ...keyword,
+    label: (locale === "en" ? undefined : keyword.labels?.[locale]) ?? keyword.word,
+  })) ?? []
 
   return (
     <div className="mx-auto w-full max-w-[1240px]">
@@ -226,14 +230,14 @@ function AnalyticsView() {
                 <p className="text-muted-foreground text-sm">{t("analytics.noRisks")}</p>
               )}
             </Section>
-            <Section title={t("analytics.keywords")} actions={<ExportButton name="keywords" rows={() => data!.keywords.map((r) => ({ keyword: r.word, mentions: r.count }))} />}>
+            <Section title={t("analytics.keywords")} actions={<ExportButton name="keywords" rows={() => keywords.map((r) => ({ keyword: r.label, mentions: r.count }))} />}>
               <div className="flex flex-wrap gap-1.5">
-                {data!.keywords.map((kw, i) => (
+                {keywords.map((kw, i) => (
                   <span
                     key={kw.word}
                     className={cn("bg-gray-alpha-100 inline-flex items-center gap-1 rounded-md px-2 py-1", i < 5 ? "text-sm font-medium" : "text-xs")}
                   >
-                    {kw.word}
+                    <bdi>{kw.label}</bdi>
                     <span className="text-subtle tabular">{kw.count}</span>
                   </span>
                 ))}

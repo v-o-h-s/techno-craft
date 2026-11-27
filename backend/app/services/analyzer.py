@@ -1,8 +1,9 @@
-"""Call analysis with Gemini through 9router (OpenAI-compatible chat API)."""
+"""Call analysis through an OpenAI-compatible chat API."""
 
 import json
 import re
 import time
+from urllib.parse import urlsplit
 
 import httpx
 
@@ -26,19 +27,26 @@ Return ONLY a JSON object, no markdown, with exactly these keys:
   "sentiment_score": -1.0 to 1.0,
   "sentiment_trajectory": "improved" | "stable" | "worsened",  // customer mood from start to end
   "purpose": one of the purpose keys above, exactly as written,
-  "purpose_detail": "one sentence describing why the customer called",
-  "summary": "2-3 sentence English summary of the call",
-  "keywords": ["5-8 short English keywords"],
-  "topics": ["1-4 short topic labels"],
+  "localized": {"en": {...}, "fr": {...}, "ar": {...}},
   "intent": "complaint" | "information_request" | "service_request" | "incident_report" | "emergency" | "follow_up" | "other",  // what the caller wants from this call
   "emotions": {"anger": 0-1, "frustration": 0-1, "anxiety": 0-1, "satisfaction": 0-1, "calm": 0-1},
   "risk_flags": [zero or more of "safety_hazard", "legal_threat", "churn_risk", "repeat_complaint", "vulnerable_customer", "financial_loss", "public_escalation"],
-  "action_items": ["concrete follow-up actions for %(name)s"],
   "agent_score": 0-100,                                        // politeness, clarity, correctness, helpfulness
-  "agent_feedback": "one sentence of coaching feedback for the agent",
   "customer_entities": {"location": string|null, "reference_number": string|null, "amount_da": number|null, "deadline": string|null},
   "segments": [{"idx": 0, "language": "darija"|"french"|"mixed"|"arabic", "sentiment": "positive"|"neutral"|"negative", "translation_en": "English translation"}]
 }
+For each of en (English), fr (French), and ar (Modern Standard Arabic in Arabic script),
+use this same object structure for "localized":
+{
+  "summary": "2-3 sentences summarizing the call",
+  "purpose_detail": "one sentence describing why the customer called",
+  "action_items": ["concrete follow-up actions for %(name)s; [] when none"],
+  "agent_feedback": "one sentence of coaching feedback for the agent",
+  "keywords": ["up to 8 short keywords"],
+  "topics": ["up to 4 short topic labels"]
+}
+Analyze the call once and express the same findings in all three languages.
+Keep the arrays aligned by meaning and order across languages. Do not translate category keys.
 "segments" must contain one entry per numbered transcript line, in order.
 
 Transcript:
@@ -56,7 +64,10 @@ def _chat(prompt: str) -> str:
         "temperature": 0.2,
         "stream": False,
     }
-    last_err: Exception | None = None
+    if urlsplit(s.llm_base_url).hostname == "generativelanguage.googleapis.com":
+        body["response_format"] = {"type": "json_object"}
+        body["reasoning_effort"] = "minimal" if s.llm_model == "gemini-3.1-flash-lite" else "low"
+    last_err: AnalysisError | None = None
     for attempt in range(3):
         try:
             r = httpx.post(
@@ -66,25 +77,32 @@ def _chat(prompt: str) -> str:
                 timeout=s.llm_timeout_s,
             )
             if r.status_code >= 400:
+                detail = r.reason_phrase
                 try:
-                    detail = r.json().get("error", {}).get("message", "")
+                    payload = r.json()
+                    if isinstance(payload, list):
+                        payload = next(iter(payload), None)
+                    error = payload.get("error", payload) if isinstance(payload, dict) else None
+                    if isinstance(error, dict):
+                        detail = error.get("message") or detail
                 except ValueError:
-                    detail = r.text
+                    pass
+                detail = str(detail).replace(s.llm_api_key, "[redacted]") if s.llm_api_key else str(detail)
                 detail = " ".join(detail.split())[:160]
-                raise AnalysisError(f"Analysis model unavailable (HTTP {r.status_code}){': ' + detail if detail else ''}")
+                raise AnalysisError(f"Analysis model unavailable (HTTP {r.status_code}): {detail}")
             data = r.json()
-            if "choices" not in data:
-                feedback = data.get("response", {}).get("promptFeedback", {})
-                raise AnalysisError(f"Model returned no answer ({feedback.get('blockReason', 'unknown reason')})")
-            content = data["choices"][0]["message"].get("content") or ""
+            choices = data.get("choices") if isinstance(data, dict) else None
+            if not choices:
+                raise AnalysisError("Model returned no answer")
+            content = choices[0]["message"].get("content") or ""
             if content.strip():
                 return content
             raise AnalysisError("Model returned an empty answer")
         except httpx.HTTPError as e:
             last_err = AnalysisError(f"Could not reach the analysis model: {type(e).__name__}")
-            time.sleep(1.5 * (attempt + 1))
         except AnalysisError as e:
             last_err = e
+        if attempt < 2:
             time.sleep(1.5 * (attempt + 1))
     raise AnalysisError(str(last_err))
 
@@ -114,6 +132,23 @@ def analyze_call(segments: list[dict], company: dict | None = None) -> dict:
         "transcript": transcript,
     }
     result = _parse_json(_chat(prompt))
+    localized = result.get("localized")
+    text_fields = ("summary", "purpose_detail", "agent_feedback")
+    list_fields = ("action_items", "keywords", "topics")
+    for language in ("en", "fr", "ar"):
+        analysis = localized.get(language) if isinstance(localized, dict) else None
+        if not isinstance(analysis, dict):
+            raise AnalysisError(f"Model did not return {language} analysis")
+        for field in text_fields:
+            if not isinstance(analysis.get(field), str) or not analysis[field].strip():
+                raise AnalysisError(f"Missing {field} in {language} analysis")
+        for field in list_fields:
+            if not isinstance(analysis.get(field), list) or not all(isinstance(item, str) and item.strip() for item in analysis[field]):
+                raise AnalysisError(f"Invalid {field} in {language} analysis")
+
+    # Keep the English fields used by database columns, public exports and indexing.
+    for field in (*text_fields, *list_fields):
+        result[field] = localized["en"][field]
     if result.get("purpose") not in {c["key"] for c in cats}:
         result["purpose"] = "other"
     if result.get("intent") not in INTENTS:

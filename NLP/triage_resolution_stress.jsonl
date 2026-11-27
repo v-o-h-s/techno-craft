@@ -1,0 +1,12 @@
+{"call_id":"resolution-stress-1","transcript":"Le courant est rétabli dans notre immeuble depuis 6 heures.","resolution":"restored","evidence":"Le courant est rétabli"}
+{"call_id":"resolution-stress-2","transcript":"فالطابق الأول مازال بلا ضو من لبارح.","resolution":"still_interrupted","evidence":"مازال بلا ضو"}
+{"call_id":"resolution-stress-3","transcript":"Le gaz n'est pas encore rétabli dans la rue.","resolution":"still_interrupted","evidence":"pas encore rétabli"}
+{"call_id":"resolution-stress-4","transcript":"بعد la panne الكهرباء رجعت لدارنا فالليل","resolution":"restored","evidence":"الكهرباء رجعت"}
+{"call_id":"resolution-stress-5","transcript":"Le technicien est revenu à l'agence après la coupure.","resolution":"unknown","evidence":null}
+{"call_id":"resolution-stress-6","transcript":"Le réseau de gaz devrait revenir demain matin.","resolution":"unknown","evidence":null}
+{"call_id":"resolution-stress-7","transcript":"ما نعرفش si le gaz est rétabli","resolution":"unknown","evidence":null}
+{"call_id":"resolution-stress-8","transcript":"Le voyant s'est rallumé. Tout marche à nouveau depuis ce matin, c'était la panne électrique.","resolution":"restored","evidence":"Tout marche à nouveau"}
+{"call_id":"resolution-stress-9","transcript":"من الصباح الضو ما يدومش يجي ويروح كل نص ساعة","resolution":"unknown","evidence":null}
+{"call_id":"resolution-stress-10","transcript":"wesh el gaz rja3 normalement","resolution":"unknown","evidence":null}
+{"call_id":"resolution-stress-11","transcript":"Le courant reste interrompu chez nous depuis vendredi.","resolution":"still_interrupted","evidence":"Le courant reste interrompu"}
+{"call_id":"resolution-stress-12","transcript":"Ils m'ont dit que l’électricité était rétablie, mais chez moi c'est encore coupé.","resolution":"unknown","evidence":null}

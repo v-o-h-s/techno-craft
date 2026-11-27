@@ -36,7 +36,7 @@ const WORKING = ["queued", "transcribing", "analyzing"]
 export const isCallsKey = (key: unknown) => typeof key === "string" && key.startsWith("/api/calls?")
 
 export function CallsTable({ query, empty }: { query: string; empty?: React.ReactNode }) {
-  const { t, tl, ago, duration } = useI18n()
+  const { t, tl, ago, duration, locale } = useI18n()
   const purposeLabel = usePurposeLabel()
   const router = useRouter()
   const { mutate } = useSWRConfig()
@@ -82,7 +82,10 @@ export function CallsTable({ query, empty }: { query: string; empty?: React.Reac
           </tr>
         </thead>
         <tbody>
-          {data.map((c) => (
+          {data.map((c) => {
+            const localizedSummary = locale === "fr" ? c.summary_fr : locale === "ar" ? c.summary_ar : null
+            const summary = localizedSummary ?? c.summary
+            return (
             <Fragment key={c.id}>
             <tr
               onClick={() => router.push(`/calls/${c.id}`)}
@@ -97,8 +100,8 @@ export function CallsTable({ query, empty }: { query: string; empty?: React.Reac
                 </div>
                 {c.status === "failed" ? (
                   <p dir="auto" className="text-negative mt-0.5 line-clamp-2 text-start text-xs">{c.error}</p>
-                ) : c.summary ? (
-                  <p dir="auto" className="text-muted-foreground mt-0.5 line-clamp-1 text-start text-xs">{c.summary}</p>
+                ) : summary ? (
+                  <p dir="auto" lang={localizedSummary ? locale : "en"} className="text-muted-foreground mt-0.5 line-clamp-1 text-start text-xs">{summary}</p>
                 ) : null}
               </td>
               <td className="py-3 pe-4">{c.status === "done" ? purposeLabel(c.purpose) : <CallStatusPill status={c.status} />}</td>
@@ -141,7 +144,8 @@ export function CallsTable({ query, empty }: { query: string; empty?: React.Reac
               </tr>
             )}
             </Fragment>
-          ))}
+            )
+          })}
         </tbody>
       </table>
     </div>

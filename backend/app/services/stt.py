@@ -59,7 +59,7 @@ class MockSTT:
 class HttpSTT:
     """Calls the team's trained ASR model running in Docker.
 
-    Expected contract: POST multipart `file` → JSON with `text` and optionally
+    Expected contract: POST multipart `file` → JSON with `transcript` (or legacy `text`) and optionally
     `segments` ([{start, end, text, speaker?}]) and `confidence`.
     """
 
@@ -68,7 +68,7 @@ class HttpSTT:
     def transcribe(self, audio: bytes, filename: str, mime_type: str, duration: float | None,
                    company: dict | None = None) -> dict:
         data = self._post(filename, audio, mime_type)
-        text = (data.get("text") or "").strip()
+        text = (data.get("transcript") or data.get("text") or "").strip()
         segments = data.get("segments") or _split_sentences(text, duration)
         for seg in segments:
             seg.setdefault("speaker", "unknown")

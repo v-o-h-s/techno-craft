@@ -1,0 +1,113 @@
+call_id,transcript,intent,topic,language,source
+syn-001,"الضو راح من الصباح والحي كامل طافي",complaint,outage,darija,synthetic
+syn-002,"Depuis ce matin tout l'immeuble est sans électricité",complaint,outage,french,synthetic
+syn-003,"من البارح والcourant يروح ويرجع كل شوية",complaint,outage,mixed,synthetic
+syn-004,"Daw ma kanch w rana kamel fel noir",complaint,outage,arabizi_or_mixed,synthetic
+syn-005,"وقتاش يرجع الضو للحومة؟",question,outage,darija,synthetic
+syn-006,"Vous avez une heure de rétablissement pour la coupure ?",question,outage,french,synthetic
+syn-007,"كاينة coupure programmée اليوم في الحي؟",question,outage,mixed,synthetic
+syn-008,"Waktach yrje3 courant 3andna ?",question,outage,arabizi_or_mixed,synthetic
+syn-009,"سجلولنا انقطاع الكهرباء في العمارة",request,outage,darija,synthetic
+syn-010,"Pouvez-vous envoyer une équipe pour la panne électrique ?",request,outage,french,synthetic
+syn-011,"عيطولنا كي يرجع courant من فضلكم",request,outage,mixed,synthetic
+syn-012,"Svp signalez la coupure de notre bloc",request,outage,arabizi_or_mixed,synthetic
+syn-013,"بلغت البارح على الضو ومازال ما رجعش",follow_up,outage,darija,synthetic
+syn-014,"Je rappelle pour la panne déclarée ce matin",follow_up,outage,french,synthetic
+syn-015,"عندي référence تاع réclamation coupure وحبيت نتابعها",follow_up,outage,mixed,synthetic
+syn-016,"Rani 3aytet deja 3la panne, win rah le dossier ?",follow_up,outage,arabizi_or_mixed,synthetic
+syn-017,"الفاتورة تاع الضو طلعت بزاف هذا الشهر",complaint,billing,darija,synthetic
+syn-018,"Ma facture a été débitée deux fois",complaint,billing,french,synthetic
+syn-019,"حطولي montant ماشي تاع الاستهلاك تاعي",complaint,billing,mixed,synthetic
+syn-020,"Khallast mais la facture reste impayee",complaint,billing,arabizi_or_mixed,synthetic
+syn-021,"كيفاه نخلص الفاتورة من الهاتف؟",question,billing,darija,synthetic
+syn-022,"Où trouver le montant à payer ?",question,billing,french,synthetic
+syn-023,"واش هو dernier délai باش نخلص؟",question,billing,mixed,synthetic
+syn-024,"N9der nkhalles la facture en ligne ?",question,billing,arabizi_or_mixed,synthetic
+syn-025,"ابعثولي نسخة من الفاتورة",request,billing,darija,synthetic
+syn-026,"J'aimerais régler cette facture en plusieurs fois",request,billing,french,synthetic
+syn-027,"ديرولي duplicata تاع الفاتورة من فضلكم",request,billing,mixed,synthetic
+syn-028,"B3atholi reçu ta3 paiement",request,billing,arabizi_or_mixed,synthetic
+syn-029,"دفعت شكوى على المبلغ ومازال نستنى",follow_up,billing,darija,synthetic
+syn-030,"Je reviens vers vous au sujet du remboursement demandé",follow_up,billing,french,synthetic
+syn-031,"عندي numéro de dossier تاع double paiement",follow_up,billing,mixed,synthetic
+syn-032,"Wach sra fel contestation ta3 facture dyali ?",follow_up,billing,arabizi_or_mixed,synthetic
+syn-033,"العداد تاعنا حابس ما يتحركش",complaint,meter,darija,synthetic
+syn-034,"Mon compteur affiche un code d'erreur",complaint,meter,french,synthetic
+syn-035,"الindex تاع compteur ما بقاش يتبدل",complaint,meter,mixed,synthetic
+syn-036,"Compteur ydir bruit w l'écran éteint",complaint,meter,arabizi_or_mixed,synthetic
+syn-037,"كيفاه نقرا الأرقام اللي في العداد؟",question,meter,darija,synthetic
+syn-038,"Quand passe le releveur de compteur ?",question,meter,french,synthetic
+syn-039,"فين نلقى numéro de série في compteur؟",question,meter,mixed,synthetic
+syn-040,"Kifach nmed l'index du compteur ?",question,meter,arabizi_or_mixed,synthetic
+syn-041,"بدلولنا العداد راه خاسر",request,meter,darija,synthetic
+syn-042,"Je souhaite transmettre mon relevé de compteur",request,meter,french,synthetic
+syn-043,"ابعثولي technicien يشوف compteur",request,meter,mixed,synthetic
+syn-044,"Svp bghit rendez-vous pour vérifier le compteur",request,meter,arabizi_or_mixed,synthetic
+syn-045,"كنت طلبت تبديل العداد وما جاش التقني",follow_up,meter,darija,synthetic
+syn-046,"Je rappelle pour la date de remplacement du compteur",follow_up,meter,french,synthetic
+syn-047,"عطيتكم الindex الأسبوع لي فات كاين جديد؟",follow_up,meter,mixed,synthetic
+syn-048,"Talebt contrôle compteur fi juin, win weslet ?",follow_up,meter,arabizi_or_mixed,synthetic
+syn-049,"دارنا جديدة ومازال ما ربطوهاش بالشبكة رغم الموعد",complaint,connection,darija,synthetic
+syn-050,"Le branchement de ma nouvelle maison traîne depuis des mois",complaint,connection,french,synthetic
+syn-051,"خلصت devis وما داروليش raccordement",complaint,connection,mixed,synthetic
+syn-052,"La maison mazal sans raccordement, délai fat",complaint,connection,arabizi_or_mixed,synthetic
+syn-053,"واش لازم من وراق باش ندير اشتراك جديد؟",question,connection,darija,synthetic
+syn-054,"Combien coûte un raccordement au réseau ?",question,connection,french,synthetic
+syn-055,"وين ندي dossier تاع branchement؟",question,connection,mixed,synthetic
+syn-056,"Ch7al délai pour un nouvel abonnement ?",question,connection,arabizi_or_mixed,synthetic
+syn-057,"حاب نربط الدار الجديدة بالكهرباء",request,connection,darija,synthetic
+syn-058,"Je voudrais ouvrir un nouveau contrat pour mon logement",request,connection,french,synthetic
+syn-059,"حبيت rendez-vous باش ندفع dossier raccordement",request,connection,mixed,synthetic
+syn-060,"Svp faites le branchement de ma nouvelle maison",request,connection,arabizi_or_mixed,synthetic
+syn-061,"دفعت ملف الربط من شهر وحبيت نعرف وين وصل",follow_up,connection,darija,synthetic
+syn-062,"Où en est mon dossier de raccordement ?",follow_up,connection,french,synthetic
+syn-063,"عندي numéro تاع demande nouvel abonnement وحبيت نتابع",follow_up,connection,mixed,synthetic
+syn-064,"Rani deja posé demande branchement, kayen retour ?",follow_up,connection,arabizi_or_mixed,synthetic
+syn-065,"الغاز مقطوع علينا من البارح",complaint,gas,darija,synthetic
+syn-066,"La pression du gaz est trop faible chez nous",complaint,gas,french,synthetic
+syn-067,"من الصباح réseau gaz راه مقطوع",complaint,gas,mixed,synthetic
+syn-068,"Gaz yji chwya w yroh tout le temps",complaint,gas,arabizi_or_mixed,synthetic
+syn-069,"وقتاش يرجع الغاز للحومة؟",question,gas,darija,synthetic
+syn-070,"Est-ce une coupure de gaz prévue aujourd'hui ?",question,gas,french,synthetic
+syn-071,"كاين travaux على réseau gaz هنا؟",question,gas,mixed,synthetic
+syn-072,"Waktach ywalli el gaz 3andna ?",question,gas,arabizi_or_mixed,synthetic
+syn-073,"سجلولنا انقطاع الغاز في العمارة",request,gas,darija,synthetic
+syn-074,"Pouvez-vous vérifier l'alimentation en gaz de l'immeuble ?",request,gas,french,synthetic
+syn-075,"نحتاج technicien يشوف مشكل pression gaz",request,gas,mixed,synthetic
+syn-076,"Svp envoyez quelqu'un pour la panne de gaz",request,gas,arabizi_or_mixed,synthetic
+syn-077,"بلغت على الغاز البارح وباقي مقطوع",follow_up,gas,darija,synthetic
+syn-078,"Je rappelle pour le signalement de basse pression de gaz",follow_up,gas,french,synthetic
+syn-079,"كاين جديد على ticket تاع coupure gaz؟",follow_up,gas,mixed,synthetic
+syn-080,"Deja 3aytet 3la gaz ma kayen walo, win rah signalement ?",follow_up,gas,arabizi_or_mixed,synthetic
+syn-081,"كاينة ريحة غاز قوية في الدروج",complaint,safety,darija,synthetic
+syn-082,"Un câble électrique est tombé devant la maison",complaint,safety,french,synthetic
+syn-083,"ريحة gaz طالعة من جهة compteur في العمارة",complaint,safety,mixed,synthetic
+syn-084,"Kayen fil ta3 courant tayeh fel trottoir",complaint,safety,arabizi_or_mixed,synthetic
+syn-085,"شكون نعيطلو كي نشم ريحة الغاز؟",question,safety,darija,synthetic
+syn-086,"À qui signaler un câble électrique qui fait des étincelles ?",question,safety,french,synthetic
+syn-087,"كاين numéro urgence لواحد شم ريحة gaz؟",question,safety,mixed,synthetic
+syn-088,"Chkon nettsel bih si kayna fuite de gaz ?",question,safety,arabizi_or_mixed,synthetic
+syn-089,"ابعثو فرقة كاين سلك الكهرباء يشرر",request,safety,darija,synthetic
+syn-090,"Envoyez quelqu'un vite, on sent une odeur de gaz",request,safety,french,synthetic
+syn-091,"ديرو intervention راه كاين câble مكشوف فالزنقة",request,safety,mixed,synthetic
+syn-092,"Svp jawzou urgence kayna odeur de gaz fel hall",request,safety,arabizi_or_mixed,synthetic
+syn-093,"بلغت على ريحة الغاز ومازال ما جا حتى واحد",follow_up,safety,darija,synthetic
+syn-094,"Je rappelle pour le câble tombé que j'ai signalé",follow_up,safety,french,synthetic
+syn-095,"الشرار مازال في نفس poteau اللي بلغت عليه",follow_up,safety,mixed,synthetic
+syn-096,"Deja dit fuite de gaz et personne n'est arrivé",follow_up,safety,arabizi_or_mixed,synthetic
+syn-097,"وين راهي الوكالة تاعكم؟",question,other,darija,synthetic
+syn-098,"Quels sont les horaires du guichet ?",question,other,french,synthetic
+syn-099,"تفتحو samedi في الوكالة؟",question,other,mixed,synthetic
+syn-100,"Win kayna agence la plus proche ?",question,other,arabizi_or_mixed,synthetic
+syn-101,"عطوني عنوان الوكالة من فضلكم",request,other,darija,synthetic
+syn-102,"Pouvez-vous me passer le service clientèle ?",request,other,french,synthetic
+syn-103,"ابعثولي les horaires تاع الوكالة",request,other,mixed,synthetic
+syn-104,"Svp medli numéro de l'agence",request,other,arabizi_or_mixed,synthetic
+syn-105,"الوكالة مسكرة في وقت الخدمة",complaint,other,darija,synthetic
+syn-106,"Cela fait une heure que j'attends au guichet",complaint,other,french,synthetic
+syn-107,"الagent قطعلي المكالمة قبل ما نكمل",complaint,other,mixed,synthetic
+syn-108,"Klit une heure d'attente au guichet",complaint,other,arabizi_or_mixed,synthetic
+syn-109,"ألو ألو تسمعني؟",other,other,darija,synthetic
+syn-110,"Pardon, j'ai composé le mauvais numéro",other,other,french,synthetic
+syn-111,"صحا merci beaucoup bonne journée",other,other,mixed,synthetic
+syn-112,"Allo, la ligne coupe, enfin vous m'entendez ?",other,other,arabizi_or_mixed,synthetic

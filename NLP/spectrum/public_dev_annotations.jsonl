@@ -1,0 +1,19 @@
+{"document":"7de78fb9d490","task":"Where is the narrator describing, and what did the tourist climb? Return {country,climbed} with English values.","output":{"country":"Algeria","climbed":"sand dunes"}}
+{"document":"7de78fb9d490","task":"Le touriste annonce-t-il clairement son âge ? Réponds oui ou non. Des chiffres ambigus ne suffisent pas.","output":"non"}
+{"document":"8891e7c51f05","task":"Dans l'histoire, la personne retrouve-t-elle confiance en elle ? Réponds oui ou non.","output":"oui"}
+{"document":"8891e7c51f05","task":"Summarize the story's outcome in one English sentence.","output":"Adel regained his confidence, lived more happily, and began helping others."}
+{"document":"5efd1ec6115f","task":"Return JSON with specialization and broad_knowledge. Both fields are booleans for what the speaker values in the same person.","output":{"specialization":true,"broad_knowledge":true}}
+{"document":"5efd1ec6115f","task":"En une phrase, explique ce que le locuteur appelle le contraste entre les deux qualités.","output":"Il veut qu’une personne excelle dans sa spécialité tout en connaissant de nombreux autres domaines."}
+{"document":"cacece691678","task":"Return {lumps_gone,link_promised}. Use booleans for the mixture's result and whether a link is promised.","output":{"lumps_gone":true,"link_promised":true}}
+{"document":"cacece691678","task":"Où le locuteur dit-il qu'il placera le lien ? Réponds en français en quatre mots au maximum.","output":"sous la vidéo"}
+{"document":"52e7e701a979","task":"Return a JSON array of the two seasonings mentioned, in French, in order.","output":["sel","poivre noir"]}
+{"document":"52e7e701a979","task":"According to the speaker, why is butter included? Answer briefly in French.","output":"Pour aider les escalopes à dorer."}
+{"document":"8e6d475e730c","task":"Return {shape,cheese_preferred}. Use the French shape and a numeric portion, where half a piece is 0.5.","output":{"shape":"rectangle","cheese_preferred":0.5}}
+{"document":"c9a65c9edb85","task":"Return {press_count,setting_name}. The setting is the exact French phrase the narrator pronounces for developer options.","output":{"press_count":7,"setting_name":"Options pour les développeurs"}}
+{"document":"bab55fead675","task":"Return {had_childhood_goal,specific_goal_stated}. Use booleans based only on the excerpt.","output":{"had_childhood_goal":true,"specific_goal_stated":false}}
+{"document":"bab55fead675","task":"Choose one description of the central character as portrayed. P7: dreamy and determined. P1: indifferent and aimless. P5: someone who gives up immediately. Output the code.","output":"P7"}
+{"document":"6fb2628eb5bc","task":"Return {activity,city_named}. Use French for the activity and a boolean for whether the city is named.","output":{"activity":"une aventure","city_named":false}}
+{"document":"6fb2628eb5bc","task":"Return the actual city name if the narrator reveals it. If it is withheld, output unknown only.","output":"unknown"}
+{"document":"bbf89ce3fd72","task":"Return {offer_amount,currency,sale_accepted}. Extract the buyer's stated amount and whether the owner accepts.","output":{"offer_amount":2500,"currency":"francs","sale_accepted":false}}
+{"document":"bbf89ce3fd72","task":"Pourquoi la personne refuse-t-elle de vendre ? Résume en une phrase en français.","output":"La boutique lui rappelle son père et fait partie du patrimoine de sa famille."}
+{"document":"bbf89ce3fd72","task":"Output a single string, agreed or declined, for the owner's decision at the end.","output":"declined"}

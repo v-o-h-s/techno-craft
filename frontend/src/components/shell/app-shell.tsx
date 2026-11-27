@@ -2,7 +2,6 @@
 
 import {
   AudioLines,
-  BookOpen,
   Building2,
   ChartColumnBig,
   Check,
@@ -50,7 +49,6 @@ const NAV = [
 const WORKSPACE = [
   { href: "/settings", label: "nav.company", icon: Building2 },
   { href: "/developers", label: "nav.developers", icon: Code2 },
-  { href: "/model", label: "nav.model", icon: BookOpen },
 ]
 
 export type Crumb = { label: string; href?: string }

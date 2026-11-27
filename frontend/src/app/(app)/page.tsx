@@ -13,18 +13,7 @@ export default function TranscribePage() {
   useBreadcrumbs([{ label: t("nav.speechToText") }, { label: t("nav.transcriptions") }])
   return (
     <div className="mx-auto w-full max-w-[1130px]">
-      <PageHeader
-        title={t("upload.title")}
-        description={
-          <>
-            {t("upload.description")}{" "}
-            <Link href="/model" className="text-foreground underline underline-offset-2">
-              {t("upload.descriptionLink")}
-            </Link>
-            .
-          </>
-        }
-      />
+      <PageHeader title={t("upload.title")} description={t("upload.description")} />
       <UploadCard />
       <div className="mt-10">
         <div className="mb-3 flex items-center justify-between">

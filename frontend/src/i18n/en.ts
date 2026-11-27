@@ -61,8 +61,7 @@ const en = {
   },
   upload: {
     title: "Speech to text",
-    description: "Transcribe your customer calls in Darija, French or both, then analyse sentiment and purpose with",
-    descriptionLink: "our speech pipeline",
+    description: "Transcribe your customer calls in Darija, French or both, then analyze sentiment and purpose.",
     addRecordings: "Add call recordings to transcribe",
     dropHint: "Drop one or more recordings — each becomes its own call — or select an option below",
     upload: "Upload",
@@ -133,7 +132,7 @@ const en = {
     confidence: "Confidence",
     analysisModel: "Analysis model",
     processingTime: "Processing time",
-    aiNote: "Summaries are generated in English by the analysis model.",
+    aiNote: "This older analysis is available in English. Re-run it to generate all three languages.",
   },
   callsPage: {
     colIntent: "Intent",

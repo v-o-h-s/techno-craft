@@ -62,8 +62,7 @@ const fr: Dictionary = {
   },
   upload: {
     title: "Transcription",
-    description: "Transcrivez les appels de vos clients en darija, en français ou les deux, puis analysez le sentiment et le motif avec",
-    descriptionLink: "notre chaîne de traitement",
+    description: "Transcrivez vos appels en darija, en français ou dans les deux langues, puis analysez le sentiment et le motif.",
     addRecordings: "Ajoutez des enregistrements d'appels à transcrire",
     dropHint: "Déposez un ou plusieurs enregistrements — chacun devient un appel — ou choisissez une option ci-dessous",
     upload: "Importer",
@@ -134,7 +133,7 @@ const fr: Dictionary = {
     confidence: "Confiance",
     analysisModel: "Modèle d'analyse",
     processingTime: "Temps de traitement",
-    aiNote: "Les résumés sont générés en anglais par le modèle d'analyse.",
+    aiNote: "Cette analyse est disponible en anglais. Relancez-la pour générer les trois versions.",
   },
   callsPage: {
     colIntent: "Intention",

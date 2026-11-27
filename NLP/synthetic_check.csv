@@ -1,0 +1,29 @@
+call_id,transcript,intent,topic,language,source
+check-1,"التريسيتي تقطعت علينا فالطابق الثاني وحدنا",complaint,outage,darija,synthetic
+check-2,"Le quartier est dans le noir, ça revient avant la nuit ?",question,outage,french,synthetic
+check-3,"الضو طفا في كامل البناية، بعثولنا équipe",request,outage,mixed,synthetic
+check-4,"3andi ticket mel jem3a 3la courant mazel ma ja",follow_up,outage,arabizi_or_mixed,synthetic
+check-5,"حسبتولي الاستهلاك مرتين في نفس الشهر",complaint,billing,darija,synthetic
+check-6,"Est-ce que je peux payer par carte ? J’ai reçu mon échéance.",question,billing,french,synthetic
+check-7,"راهي ضاعتلي quittance، نحتاج نسخة",request,billing,mixed,synthetic
+check-8,"Rani netse9sa win weslet demande remboursement",follow_up,billing,arabizi_or_mixed,synthetic
+check-9,"الأرقام في العداد راهي تدور بلا حتى استهلاك",complaint,meter,darija,synthetic
+check-10,"À quel endroit du boîtier est indiqué le relevé ?",question,meter,french,synthetic
+check-11,"حاب نمدلكم قراية compteur قبل ما يفوت الوقت",request,meter,mixed,synthetic
+check-12,"هل وافقتو على الطلب تاع تصليح العداد اللي سجلتوه؟",follow_up,meter,darija,synthetic
+check-13,"سكنّا وما ركبتولناش الكابل كيما وعدتونا",complaint,connection,darija,synthetic
+check-14,"Je déménage dans une maison neuve, quelles pièces pour ouvrir le contrat ?",question,connection,french,synthetic
+check-15,"دار جديدة وحاب ندير demande de mise en service",request,connection,mixed,synthetic
+check-16,"Wach sra fel dossier branchement li khalit mardi ?",follow_up,connection,arabizi_or_mixed,synthetic
+check-17,"شعلنا الطياب بصح شعلة الغاز ضعيفة بزاف",complaint,gas,darija,synthetic
+check-18,"Vous savez quand le gaz sera rétabli dans la rue ?",question,gas,french,synthetic
+check-19,"الجار ثاني ماعندوش gaz، سجلو الإشارة للعمارة",request,gas,mixed,synthetic
+check-20,"Hier jai appelé pour la panne de gaz, on a un retour ?",follow_up,gas,french,synthetic
+check-21,"كاين شرار يخرج من الكابل قدام الباب",complaint,safety,darija,synthetic
+check-22,"Quel service je contacte s'il y a une odeur suspecte comme du gaz ?",question,safety,french,synthetic
+check-23,"ابعثولنا intervention كاين فيل يشرر فالشارع",request,safety,mixed,synthetic
+check-24,"Je vous avais prévenus du poteau qui fait des étincelles, une équipe est partie ?",follow_up,safety,french,synthetic
+check-25,"واش وقت تسكرو نهار الخميس؟",question,other,darija,synthetic
+check-26,"Passez-moi quelqu’un du standard, s'il vous plaît",request,other,french,synthetic
+check-27,"بقيت ف attente وما رد عليا حتى واحد",complaint,other,mixed,synthetic
+check-28,"Allo euh oui bref saha merci",other,other,arabizi_or_mixed,synthetic

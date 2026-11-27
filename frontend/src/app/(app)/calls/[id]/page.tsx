@@ -337,13 +337,16 @@ function AnalysisPanel({ call, working }: { call: CallDetail; working: boolean }
     )
   }
   const a = call.analysis ?? {}
+  const localized = a.localized?.[locale]
+  const analysisLang = localized ? locale : "en"
+  const actionItems = localized?.action_items ?? call.action_items
   const ent = a.customer_entities ?? {}
 
   return (
     <aside className="h-fit rounded-2xl border border-gray-alpha-200 p-5 lg:sticky lg:top-[66px]">
       <Block title={t("call.summary")}>
-        <p dir="ltr" lang="en" className="text-start text-sm leading-relaxed">{call.summary}</p>
-        {locale !== "en" && <p className="text-subtle mt-1.5 text-xs">{t("call.aiNote")}</p>}
+        <p dir="auto" lang={analysisLang} className="text-start text-sm leading-relaxed">{localized?.summary ?? call.summary}</p>
+        {locale !== "en" && !localized && <p className="text-subtle mt-1.5 text-xs">{t("call.aiNote")}</p>}
       </Block>
 
       <Block title={t("call.sentiment")}>
@@ -362,7 +365,7 @@ function AnalysisPanel({ call, working }: { call: CallDetail; working: boolean }
 
       <Block title={t("call.purpose")}>
         <p className="text-sm font-medium">{purposeLabel(call.purpose)}</p>
-        <p dir="ltr" lang="en" className="text-muted-foreground mt-1 text-start text-sm leading-relaxed">{call.purpose_detail}</p>
+        <p dir="auto" lang={analysisLang} className="text-muted-foreground mt-1 text-start text-sm leading-relaxed">{localized?.purpose_detail ?? call.purpose_detail}</p>
         <div className="mt-3">
           <Row k={t("call.intent")}>
             {call.intent ? <Pill tone={intentTone(call.intent)}>{tl("intent", call.intent)}</Pill> : "—"}
@@ -382,13 +385,13 @@ function AnalysisPanel({ call, working }: { call: CallDetail; working: boolean }
         </Block>
       )}
 
-      {!!call.action_items?.length && (
+      {!!actionItems?.length && (
         <Block title={t("call.followUp")}>
           <ul className="flex flex-col gap-1.5">
-            {call.action_items.map((t, i) => (
-              <li key={i} dir="ltr" lang="en" className="flex gap-2 text-start text-sm">
+            {actionItems.map((item, i) => (
+              <li key={i} dir="auto" lang={analysisLang} className="flex gap-2 text-start text-sm">
                 <span className="border-gray-alpha-200 mt-1 size-3.5 shrink-0 rounded border" />
-                {t}
+                {item}
               </li>
             ))}
           </ul>

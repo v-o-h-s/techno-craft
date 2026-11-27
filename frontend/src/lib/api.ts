@@ -129,6 +129,8 @@ export interface CallRow {
   purpose: string | null
   purpose_detail?: string | null
   summary: string | null
+  summary_fr?: string | null
+  summary_ar?: string | null
   intent: string | null
   agent_score?: number | null
   keywords?: string[] | null
@@ -163,7 +165,17 @@ export interface Segment {
   translation_en: string | null
 }
 
+export interface LocalizedCallAnalysis {
+  summary: string
+  purpose_detail: string
+  action_items: string[]
+  agent_feedback: string
+  keywords: string[]
+  topics: string[]
+}
+
 export interface CallAnalysis {
+  localized?: Partial<Record<"en" | "fr" | "ar", LocalizedCallAnalysis>>
   code_switching?: string
   sentiment_trajectory?: string
   topics?: string[]
@@ -227,7 +239,7 @@ export interface Analytics {
     negative: number
     avg_agent_score: number | null
   }[]
-  keywords: { word: string; count: number }[]
+  keywords: { word: string; count: number; labels?: Partial<Record<"fr" | "ar", string>> }[]
   risk_flags: { key: string; count: number }[]
 }
 

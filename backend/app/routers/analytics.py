@@ -28,6 +28,31 @@ def _dist(calls: list[dict], key: str) -> list[dict]:
     return [{"key": k, "count": v, "pct": _pct(v, len(calls))} for k, v in counts.most_common()]
 
 
+def _keyword_counts(calls: list[dict]) -> list[dict]:
+    counts = Counter()
+    translations = {"fr": defaultdict(Counter), "ar": defaultdict(Counter)}
+    for call in calls:
+        words = call.get("keywords") or []
+        counts.update(word.lower() for word in words)
+        localized = (call.get("analysis") or {}).get("localized") or {}
+        for language, by_word in translations.items():
+            translated = (localized.get(language) or {}).get("keywords") or []
+            if len(translated) == len(words):
+                for word, label in zip(words, translated):
+                    by_word[word.lower()][label] += 1
+    return [
+        {
+            "word": word,
+            "count": count,
+            "labels": {
+                language: by_word[word].most_common(1)[0][0]
+                for language, by_word in translations.items() if word in by_word
+            },
+        }
+        for word, count in counts.most_common(30)
+    ]
+
+
 @router.get("")
 def analytics(
     user: dict = CurrentMember,
@@ -114,7 +139,6 @@ def analytics(
     ]
 
 
-    keywords = Counter(k.lower() for c in calls for k in (c.get("keywords") or []))
     risk_flags = Counter(f for c in calls for f in ((c.get("analysis") or {}).get("risk_flags") or []))
     trajectory = Counter((c.get("analysis") or {}).get("sentiment_trajectory") or "unknown" for c in calls)
 
@@ -125,6 +149,6 @@ def analytics(
         "trajectory": [{"key": k, "count": v} for k, v in trajectory.most_common()],
         "purposes": purposes,
         "timeseries": timeseries,
-        "keywords": [{"word": w, "count": v} for w, v in keywords.most_common(30)],
+        "keywords": _keyword_counts(calls),
         "risk_flags": [{"key": k, "count": v} for k, v in risk_flags.most_common()],
     }

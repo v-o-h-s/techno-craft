@@ -1,0 +1,9 @@
+services:
+  asr:
+    build:
+      args:
+        TORCH_INDEX: https://download.pytorch.org/whl/cu130
+    environment:
+      ASR_DEVICE: cuda
+    gpus: all
+    restart: unless-stopped

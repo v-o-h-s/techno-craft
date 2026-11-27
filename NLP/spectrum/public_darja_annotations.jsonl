@@ -1,0 +1,46 @@
+{"document":"17789165442a","task":"Return JSON with chosen_watts and other_watts as integers, and brought_other as a boolean. Use only what the reviewer reports.","output":{"chosen_watts":160,"other_watts":240,"brought_other":false}}
+{"document":"17789165442a","task":"Summarize in one French sentence why the person chose the charger they show.","output":"La personne présente le chargeur de 160 W, qu’elle juge suffisant, et dit ne pas avoir pris la version de 240 W."}
+{"document":"17789165442a","task":"What is the charger’s price in dinars? Answer unknown if the excerpt gives no price.","output":"unknown"}
+{"document":"e08ffbe11eaa","task":"Give the tournament stages, in the order announced, as a JSON array of French labels.","output":["qualification","play off","finale"]}
+{"document":"e08ffbe11eaa","task":"Produce a JSON object with stages_count and published_details. The second field is true only if the speaker says all details are available now.","output":{"stages_count":3,"published_details":false}}
+{"document":"4692b2147d00","task":"Return a JSON record with display, touch_controls, max_devices and watts. Use booleans for the first two and integers for the rest.","output":{"display":true,"touch_controls":true,"max_devices":4,"watts":150}}
+{"document":"4692b2147d00","task":"Le locuteur juge-t-il favorablement la qualité de fabrication ? Réponds uniquement par favorable, défavorable ou incertain.","output":"favorable"}
+{"document":"f54e446c3f5b","task":"Énumère en français trois actions accomplies, en ordre, sous la forme d'un tableau JSON.","output":["Ils font le tour des bouchers.","Ils récupèrent une grande quantité de viande.","Ils partent au jardin."]}
+{"document":"f54e446c3f5b","task":"Return a JSON object with sought and collected. Use plain French nouns or phrases. Only report what the storytellers describe.","output":{"sought":"des restes de viande","collected":"une grande quantité de viande"}}
+{"document":"9490439548a1","task":"Return the three influences the speaker names in the first list, keeping the exact Arabic words and order.","output":["العائلة","الشارع","المدرسة"]}
+{"document":"9490439548a1","task":"Extract a nested JSON object with influences.count and influences.names, using French names in source order.","output":{"influences":{"count":3,"names":["famille","rue","école"]}}}
+{"document":"bef582dd8fe4","task":"Selon le personnage, l'apparence dépend-elle de l'âge seul ou de l'état d'esprit ? Réponds âge ou état d'esprit.","output":"état d'esprit"}
+{"document":"bef582dd8fe4","task":"Reformule en français la phrase « القضية في الروح تاع بنادم » dans le contexte de cet échange.","output":"Ce qui compte, c’est l’état d’esprit de la personne."}
+{"document":"7f15a61c7fbb","task":"What does the speaker tell the audience to do when several ideas come to mind? Give two actions in sequence as a JSON array.","output":["Choose one idea.","Imagine having already carried it out."]}
+{"document":"7f15a61c7fbb","task":"En français, explique en une courte phrase pourquoi le locuteur dit « ما نحاسبوش روحنا ».","output":"Il invite les participants à laisser venir leurs idées sans se juger."}
+{"document":"10569d57ed91","task":"Retourne un objet JSON avec first_vlog_appearance et games_suggested, deux booléens décrivant les paroles rapportées.","output":{"first_vlog_appearance":true,"games_suggested":true}}
+{"document":"10569d57ed91","task":"Which of these states does the passage support? J: someone proposes going to play. L: the passage confirms that person won. Reply with the code only.","output":"J"}
+{"document":"68654834164a","task":"Retourne JSON avec play_before_recording (booléen) et stated_purpose (en français). Décris l'habitude du locuteur et le but qu'il lui donne.","output":{"play_before_recording":true,"stated_purpose":"comprendre le jeu"}}
+{"document":"ab56e763b2d4","task":"Liste les trois activités répétées dans le passage, en français et dans l'ordre de leur première mention dans le cycle.","output":["se connecter","manger","dormir"]}
+{"document":"ab56e763b2d4","task":"Choose one label describing the recurring daily sequence. R4 = online activity, food and sleep. R7 = medical appointments. R8 = choosing a charger. Answer only the label.","output":"R4"}
+{"document":"e08ffbe11eaa","task":"If the excerpt includes the tournament year, return it as a string. Otherwise return unknown.","output":"unknown"}
+{"document":"70ee7e41b484","task":"Return exactly {port_region,boat_tour_hours,car_minutes}. Extract place and durations as stated.","output":{"port_region":"بجاية","boat_tour_hours":3,"car_minutes":20}}
+{"document":"70ee7e41b484","task":"Le locuteur dit-il que le paysage peut paraître ordinaire aux habitués ? Réponds oui ou non.","output":"oui"}
+{"document":"70ee7e41b484","task":"Give the exact price of the boat tour, or unknown if the excerpt leaves it open.","output":"unknown"}
+{"document":"592c379de382","task":"Return exactly {ram_brand,sticks_installed}. The first value must use spelling from the transcript.","output":{"ram_brand":"CUSO","sticks_installed":2}}
+{"document":"592c379de382","task":"Selon le locuteur, une marque plus chère vaut-elle la dépense ? Retourne favorable, défavorable ou incertain pour son avis sur le surcoût.","output":"défavorable"}
+{"document":"25b3dc0f88b7","task":"Why does the caller say they are asking about what the professors gave them? Answer in one brief French sentence.","output":"Le correspondant demande ce qui a été donné pendant la semaine parce qu’il dit avoir été absent."}
+{"document":"25b3dc0f88b7","task":"Does the audio text clearly establish that the person answering recognizes the caller? Return {recognition_confirmed} with a boolean.","output":{"recognition_confirmed":false}}
+{"document":"4bd029c1ab2b","task":"Return JSON with daughters, guest_bedding, and daughters_bedding. Translate the color values into French.","output":{"daughters":7,"guest_bedding":"rouge","daughters_bedding":"blanc"}}
+{"document":"4bd029c1ab2b","task":"Return {usual_feed,exception_feed} for the animals offered different food. Preserve the source nouns exactly.","output":{"usual_feed":"الشعير","exception_feed":"الفول"}}
+{"document":"4bd029c1ab2b","task":"Output the stated reason for the different bedding colors, in one French sentence.","output":"Elle veut pouvoir distinguer les invités de ses filles dans l’obscurité."}
+{"document":"7bea63b71bb5","task":"Does the speaker wait for the food to brown fully before turning it? Return a JSON boolean.","output":false}
+{"document":"7bea63b71bb5","task":"Choose the speaker's stated preference for the heat. X2 = moderate heat. X7 = very high heat. X9 = no heat. Return only the code.","output":"X2"}
+{"document":"f5d0ee9bdd89","task":"Give {semolina_texture,semolina_temperature,nut_used,substitution_allowed} in French. Use a boolean for the last value.","output":{"semolina_texture":"moyenne","semolina_temperature":"froide","nut_used":"cacahuètes","substitution_allowed":true}}
+{"document":"f5d0ee9bdd89","task":"Extract how many tablespoons of breadcrumbs are stated. Return only the digit.","output":"2"}
+{"document":"f5d0ee9bdd89","task":"Translate « ما يكونش سخون » in context into French, using one short phrase.","output":"Il ne doit pas être chaud."}
+{"document":"ab83784b9077","task":"Return only JSON with product, shipment_provider, and tax_paid. Copy the product exactly as stated.","output":{"product":"UMIDIGI A13 Pro Max 5G","shipment_provider":"دي أش أل","tax_paid":true}}
+{"document":"ab83784b9077","task":"Report the exact tax amount. Return unknown if the speaker gives no amount.","output":"unknown"}
+{"document":"ab83784b9077","task":"Résume l'objectif de la vidéo en français en une phrase.","output":"La personne veut déballer le téléphone et présenter ses caractéristiques."}
+{"document":"d40c2473858d","task":"Return JSON with screen_inches, ram_gb and weight_grams. Output numbers without units.","output":{"screen_inches":5.5,"ram_gb":2,"weight_grams":175}}
+{"document":"d40c2473858d","task":"Return {android_version,display,front_camera_mp}. Keep the decimal in the version as a string.","output":{"android_version":"8.0","display":"Super AMOLED","front_camera_mp":5}}
+{"document":"c0074dde630d","task":"Which audience does the speaker say the ads will focus on? A8 = people who interacted previously without buying. A9 = employees. A4 = only confirmed purchasers. Return the code.","output":"A8"}
+{"document":"c0074dde630d","task":"Output JSON with stage (either acquisition or retargeting) and already_bought (boolean for the audience).","output":{"stage":"retargeting","already_bought":false}}
+{"document":"c0074dde630d","task":"En français, résume le compromis commercial mentionné au début en une phrase.","output":"La marge baisse, mais la rotation du stock et la trésorerie peuvent s’améliorer."}
+{"document":"6ecbe157a064","task":"The speaker asks for an illustrative amount to send. Return JSON with example_sent and exact_fee. Use null if an exact fee is missing.","output":{"example_sent":100,"exact_fee":null}}
+{"document":"6ecbe157a064","task":"Does the speaker provide one fixed fee for every method? Answer yes or no from the excerpt.","output":"no"}

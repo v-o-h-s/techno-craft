@@ -1,0 +1,32 @@
+name: spectral
+services:
+  backend:
+    build: ./backend
+    env_file:
+      - ./backend/.env
+      - path: ./backend/.env.local
+        required: false
+    environment:
+      STT_PROVIDER: http
+      STT_URL: http://asr:9000/transcribe
+    networks:
+      - default
+      - asr
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/health', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+networks:
+  asr:
+    external: true
+    name: asr_default

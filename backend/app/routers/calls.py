@@ -15,7 +15,8 @@ router = APIRouter(prefix="/api/calls", tags=["calls"])
 
 LIST_COLUMNS = (
     "id, filename, status, error, duration_sec, dominant_language, sentiment, "
-    "purpose, intent, summary, created_at, processed_at, external_id, source"
+    "purpose, intent, summary, created_at, processed_at, external_id, source, "
+    "summary_fr:analysis->localized->fr->>summary, summary_ar:analysis->localized->ar->>summary"
 )
 
 
