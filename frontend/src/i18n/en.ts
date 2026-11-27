@@ -161,6 +161,7 @@ const en = {
     all: "All",
     noneFound: "No calls found",
     tryFilters: "Try different filters or search words.",
+    moreMatches: "+{n} more matching lines in this call",
     uploadToStart: "Upload recordings to get started.",
     colCall: "Call",
     colCreated: "Created at",

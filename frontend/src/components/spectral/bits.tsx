@@ -116,6 +116,26 @@ export function StatCard({
   )
 }
 
+/** Marks every case-insensitive occurrence of `term` in `text`. */
+export function Highlight({ text, term }: { text: string; term?: string | null }) {
+  const q = term?.trim()
+  if (!q) return <>{text}</>
+  const parts = text.split(new RegExp(`(${q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"))
+  return (
+    <>
+      {parts.map((p, i) =>
+        i % 2 ? (
+          <mark key={i} className="bg-warning-soft text-foreground rounded-[3px] px-0.5">
+            {p}
+          </mark>
+        ) : (
+          p
+        ),
+      )}
+    </>
+  )
+}
+
 export function Section({
   title,
   description,

@@ -267,8 +267,10 @@ function ExportButton({ name, rows }: { name: string; rows: () => Row[] }) {
 function downloadCsv(filename: string, rows: Row[]) {
   const cols = Object.keys(rows[0] ?? {})
   const cell = (v: Row[string]) => {
-    const s = v == null ? "" : String(v)
-    return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
+    let s = v == null ? "" : String(v)
+    // Text from calls must not run as a spreadsheet formula.
+    if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = "'" + s
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
   }
   const csv = [cols.join(","), ...rows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\n")
   // BOM so Excel opens Arabic labels correctly.

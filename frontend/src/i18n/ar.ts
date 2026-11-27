@@ -162,6 +162,7 @@ const ar: Dictionary = {
     all: "الكل",
     noneFound: "لم يتم العثور على مكالمات",
     tryFilters: "جرّب عوامل تصفية أو كلمات أخرى.",
+    moreMatches: "+{n} أسطر مطابقة أخرى في هذه المكالمة",
     uploadToStart: "ارفع تسجيلات للبدء.",
     colCall: "المكالمة",
     colCreated: "تاريخ الإنشاء",

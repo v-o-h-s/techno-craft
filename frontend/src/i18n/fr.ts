@@ -162,6 +162,7 @@ const fr: Dictionary = {
     all: "Tous",
     noneFound: "Aucun appel trouvé",
     tryFilters: "Essayez d'autres filtres ou mots.",
+    moreMatches: "+{n} autres lignes correspondantes dans cet appel",
     uploadToStart: "Importez des enregistrements pour commencer.",
     colCall: "Appel",
     colCreated: "Créé",

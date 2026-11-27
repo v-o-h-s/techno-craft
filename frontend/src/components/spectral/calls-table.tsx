@@ -3,12 +3,14 @@
 import { MoreHorizontal, Phone } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import { Fragment } from "react"
 import { toast } from "sonner"
 import useSWR, { useSWRConfig } from "swr"
 
 import {
   CallStatusPill,
   EmptyState,
+  Highlight,
   Pill,
   SentimentBadge,
   intentTone,
@@ -23,7 +25,9 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { usePurposeLabel } from "@/lib/company"
 import { useI18n } from "@/i18n/provider"
-import { api, fetcher, type CallRow } from "@/lib/api"
+import { api, fetcher, type CallRow, type TranscriptMatch } from "@/lib/api"
+import { clock } from "@/lib/format"
+import { cn } from "@/lib/utils"
 
 const WORKING = ["queued", "transcribing", "analyzing"]
 
@@ -35,6 +39,7 @@ export function CallsTable({ query, empty }: { query: string; empty?: React.Reac
   const purposeLabel = usePurposeLabel()
   const router = useRouter()
   const { mutate } = useSWRConfig()
+  const term = new URLSearchParams(query).get("q")
   const { data, isLoading } = useSWR<CallRow[]>(`/api/calls?${query}`, fetcher, {
     keepPreviousData: true,
     refreshInterval: (d) => (d?.some((c) => WORKING.includes(c.status)) ? 2500 : 0),
@@ -77,10 +82,10 @@ export function CallsTable({ query, empty }: { query: string; empty?: React.Reac
         </thead>
         <tbody>
           {data.map((c) => (
+            <Fragment key={c.id}>
             <tr
-              key={c.id}
               onClick={() => router.push(`/calls/${c.id}`)}
-              className="hover:bg-gray-alpha-50 cursor-pointer border-b border-gray-alpha-100 align-top"
+              className={cn("hover:bg-gray-alpha-50 cursor-pointer align-top", !c.matches?.length && "border-b border-gray-alpha-100")}
             >
               <td className="max-w-[300px] py-3 pe-4">
                 <div className="flex items-center gap-1.5">
@@ -127,9 +132,57 @@ export function CallsTable({ query, empty }: { query: string; empty?: React.Reac
                 </DropdownMenu>
               </td>
             </tr>
+            {!!c.matches?.length && (
+              <tr className="border-b border-gray-alpha-100">
+                <td colSpan={7} className="pb-3">
+                  <TranscriptMatches callId={c.id} matches={c.matches} total={c.match_count ?? c.matches.length} term={term} />
+                </td>
+              </tr>
+            )}
+            </Fragment>
           ))}
         </tbody>
       </table>
     </div>
+  )
+}
+
+/** Cuts long lines so the match sits near the start of the snippet. */
+function around(text: string, q: string) {
+  const at = q ? text.toLowerCase().indexOf(q) : -1
+  if (at < 40) return text
+  const from = text.lastIndexOf(" ", at - 30)
+  return "… " + text.slice(from > 0 ? from + 1 : at - 30)
+}
+
+function TranscriptMatches({ callId, matches, total, term }: { callId: string; matches: TranscriptMatch[]; total: number; term: string | null }) {
+  const { t } = useI18n()
+  const q = term?.toLowerCase() ?? ""
+  return (
+    <ul className="border-gray-alpha-200 ms-1 flex flex-col gap-1 border-s ps-3">
+      {matches.map((m) => {
+        // A match found only in the English translation shows that translation.
+        const inTranslation = !!q && !m.text.toLowerCase().includes(q) && !!m.translation_en
+        return (
+          <li key={m.idx}>
+            <Link
+              href={`/calls/${callId}?seg=${m.idx}&q=${encodeURIComponent(term ?? "")}`}
+              className="hover:bg-gray-alpha-100 grid grid-cols-[44px_64px_minmax(0,1fr)] items-baseline gap-2 rounded-md px-1.5 py-1 text-xs"
+            >
+              <span className="text-subtle tabular">{clock(m.start_sec)}</span>
+              <span className="text-muted-foreground truncate">
+                {m.speaker === "agent" ? t("common.agent") : m.speaker === "customer" ? t("common.customer") : t("common.unknown")}
+              </span>
+              <span dir={inTranslation ? "ltr" : "auto"} className="line-clamp-2 text-start text-[13px] [unicode-bidi:plaintext]">
+                <Highlight text={around(inTranslation ? m.translation_en! : m.text, q)} term={term} />
+              </span>
+            </Link>
+          </li>
+        )
+      })}
+      {total > matches.length && (
+        <li className="text-subtle px-1.5 text-xs">{t("callsPage.moreMatches", { n: total - matches.length })}</li>
+      )}
+    </ul>
   )
 }

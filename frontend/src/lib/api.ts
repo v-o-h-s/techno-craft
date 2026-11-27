@@ -138,6 +138,17 @@ export interface CallRow {
   /** "api" when the company's own system sent it through /v1/calls. */
   source?: "upload" | "api" | null
   external_id?: string | null
+  /** With a search query: transcript lines containing it (up to 3) and how many there are. */
+  matches?: TranscriptMatch[]
+  match_count?: number
+}
+
+export interface TranscriptMatch {
+  idx: number
+  speaker: string
+  start_sec: number | null
+  text: string
+  translation_en: string | null
 }
 
 export interface Segment {

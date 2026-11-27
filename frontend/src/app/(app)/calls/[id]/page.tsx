@@ -1,7 +1,7 @@
 "use client"
 
 import { AlertTriangle, Download, Languages, Loader2, RotateCcw, Trash2 } from "lucide-react"
-import { useParams, useRouter } from "next/navigation"
+import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
 import useSWR from "swr"
@@ -9,6 +9,7 @@ import useSWR from "swr"
 import { useBreadcrumbs } from "@/components/shell/app-shell"
 import {
   CallStatusPill,
+  Highlight,
   PageHeader,
   Pill,
   SentimentBadge,
@@ -50,8 +51,16 @@ export default function CallPage() {
   const { data: audio } = useSWR<{ url: string }>(call ? `/api/calls/${id}/audio` : null, fetcher, {
     revalidateOnFocus: false,
   })
-  const [translate, setTranslate] = useState(false)
+  // Opened from a search result: ?seg= is the matching line, ?q= the searched words.
+  const params = useSearchParams()
+  const term = params.get("q")
+  const focus = params.get("seg") != null ? Number(params.get("seg")) : null
+  const [translateChoice, setTranslate] = useState<boolean | null>(null)
   const [retrying, setRetrying] = useState(false)
+  const focusSeg = focus != null ? call?.segments.find((s) => s.idx === focus) : undefined
+  const matchInTranslation = !!term && !!focusSeg && !focusSeg.text.toLowerCase().includes(term.toLowerCase()) && !!focusSeg.translation_en
+  // Until toggled, translations show when the searched words only appear in English.
+  const translate = translateChoice ?? matchInTranslation
   useBreadcrumbs([
     { label: t("nav.calls"), href: "/calls" },
     { label: call?.filename ?? "…" },
@@ -109,7 +118,7 @@ export default function CallPage() {
             <>
               {call.segments.some((s) => s.translation_en) && (
                 <button
-                  onClick={() => setTranslate((t) => !t)}
+                  onClick={() => setTranslate(!translate)}
                   className={cn(outlineBtn, translate && "bg-foreground text-background hover:bg-foreground/85")}
                 >
                   <Languages className="size-4" />
@@ -176,7 +185,7 @@ export default function CallPage() {
                 <p className="text-muted-foreground text-xs">{t("call.autoUpdate")}</p>
               </div>
             ) : (
-              <Transcript segments={call.segments} translate={translate} />
+              <Transcript segments={call.segments} translate={translate} focus={focus} term={term} />
             )}
           </div>
           <AnalysisPanel call={call} working={working} />
@@ -205,7 +214,7 @@ function PlayerBar({ src, id }: { src?: string; id: string }) {
   )
 }
 
-function Transcript({ segments, translate }: { segments: Segment[]; translate: boolean }) {
+function Transcript({ segments, translate, focus, term }: { segments: Segment[]; translate: boolean; focus: number | null; term: string | null }) {
   const { t } = useI18n()
   const player = useAudioPlayer()
   const time = useAudioPlayerTime()
@@ -218,6 +227,10 @@ function Transcript({ segments, translate }: { segments: Segment[]; translate: b
     if (current < 0 || !player.isPlaying) return
     listRef.current?.querySelector(`[data-idx="${current}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" })
   }, [current, player.isPlaying])
+  useEffect(() => {
+    if (focus == null) return
+    listRef.current?.querySelector(`[data-seg="${focus}"]`)?.scrollIntoView({ block: "center" })
+  }, [focus, segments.length])
 
   if (!segments.length) return <p className="text-muted-foreground text-sm">{t("call.noTranscript")}</p>
   return (
@@ -229,9 +242,10 @@ function Transcript({ segments, translate }: { segments: Segment[]; translate: b
           <li
             key={s.id}
             data-idx={i}
+            data-seg={s.idx}
             className={cn(
               "group grid grid-cols-[88px_minmax(0,1fr)] gap-4 rounded-xl px-3 py-3 transition-colors",
-              i === current ? "bg-gray-alpha-100" : "hover:bg-gray-alpha-50",
+              i === current ? "bg-gray-alpha-100" : s.idx === focus ? "bg-warning-soft/50" : "hover:bg-gray-alpha-50",
             )}
           >
             <div className="pt-0.5">
@@ -250,9 +264,13 @@ function Transcript({ segments, translate }: { segments: Segment[]; translate: b
             </div>
             <div className="min-w-0">
               <p dir="auto" className={cn("text-[15px] leading-7 [unicode-bidi:plaintext]", rtl && "text-[16px]")}>
-                {s.text}
+                <Highlight text={s.text} term={term} />
               </p>
-              {translate && s.translation_en && <p dir="ltr" lang="en" className="text-muted-foreground mt-1 text-start text-sm leading-6">{s.translation_en}</p>}
+              {translate && s.translation_en && (
+                <p dir="ltr" lang="en" className="text-muted-foreground mt-1 text-start text-sm leading-6">
+                  <Highlight text={s.translation_en} term={term} />
+                </p>
+              )}
             </div>
           </li>
         )

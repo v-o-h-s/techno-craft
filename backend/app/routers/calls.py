@@ -29,7 +29,30 @@ def _segments(call_id: str) -> list[dict]:
     return get_db().table("segments").select("*").eq("call_id", call_id).order("idx").execute().data
 
 
-def _filtered(user: dict, columns: str, q, sentiment, purpose, intent):
+def _safe(q: str) -> str:
+    return q.replace(",", " ").replace("(", " ").replace(")", " ").strip()
+
+
+def _transcript_hits(company_id: str, q: str) -> dict[str, list[dict]]:
+    """Transcript lines matching q (original text or English translation), grouped by call."""
+    safe = _safe(q)
+    rows = (
+        get_db().table("segments")
+        .select("call_id, idx, speaker, start_sec, text, translation_en, calls!inner(company_id)")
+        .eq("calls.company_id", company_id)
+        .or_(f"text.ilike.%{safe}%,translation_en.ilike.%{safe}%")
+        .order("call_id").order("idx")
+        .limit(2000)
+        .execute().data
+    )
+    hits: dict[str, list[dict]] = {}
+    for r in rows:
+        r.pop("calls", None)
+        hits.setdefault(r.pop("call_id"), []).append(r)
+    return hits
+
+
+def _filtered(user: dict, columns: str, q, sentiment, purpose, intent, hits: dict | None = None):
     query = get_db().table("calls").select(columns).eq("company_id", user["company_id"])
     if sentiment:
         query = query.eq("sentiment", sentiment)
@@ -38,8 +61,12 @@ def _filtered(user: dict, columns: str, q, sentiment, purpose, intent):
     if intent:
         query = query.eq("intent", intent)
     if q:
-        safe = q.replace(",", " ").replace("(", " ").replace(")", " ")
-        query = query.or_(f"filename.ilike.%{safe}%,transcript.ilike.%{safe}%,summary.ilike.%{safe}%")
+        safe = _safe(q)
+        ids = ",".join(list(hits or {})[:300])
+        query = query.or_(
+            f"filename.ilike.%{safe}%,transcript.ilike.%{safe}%,summary.ilike.%{safe}%"
+            + (f",id.in.({ids})" if ids else "")
+        )
     return query.order("created_at", desc=True)
 
 
@@ -106,7 +133,14 @@ def list_calls(
     intent: str | None = None,
     limit: int = Query(100, le=500),
 ):
-    return _filtered(user, LIST_COLUMNS, q, sentiment, purpose, intent).limit(limit).execute().data
+    """With q, each call also carries `matches`: up to 3 transcript lines containing it."""
+    hits = _transcript_hits(user["company_id"], q) if q and _safe(q) else {}
+    calls = _filtered(user, LIST_COLUMNS, q, sentiment, purpose, intent, hits).limit(limit).execute().data
+    if q:
+        for c in calls:
+            c["matches"] = hits.get(c["id"], [])[:3]
+            c["match_count"] = len(hits.get(c["id"], []))
+    return calls
 
 
 @router.get("/export")
@@ -118,7 +152,8 @@ def export_calls(
     intent: str | None = None,
 ):
     """CSV of the calls matching the same filters as the list, one row per call."""
-    calls = _filtered(user, "*", q, sentiment, purpose, intent).limit(5000).execute().data
+    hits = _transcript_hits(user["company_id"], q) if q and _safe(q) else {}
+    calls = _filtered(user, "*", q, sentiment, purpose, intent, hits).limit(5000).execute().data
     return Response(exporters.calls_csv(calls), media_type="text/csv; charset=utf-8",
                     headers=exporters.disposition("spectral-calls.csv"))
 
