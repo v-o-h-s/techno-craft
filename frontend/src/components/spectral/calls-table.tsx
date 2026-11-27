@@ -11,6 +11,7 @@ import {
   CallStatusPill,
   EmptyState,
   Highlight,
+  SpeakerTag,
   Pill,
   SentimentBadge,
   intentTone,
@@ -159,7 +160,7 @@ function TranscriptMatches({ callId, matches, total, term }: { callId: string; m
   const { t } = useI18n()
   const q = term?.toLowerCase() ?? ""
   return (
-    <ul className="border-gray-alpha-200 ms-1 flex flex-col gap-1 border-s ps-3">
+    <ul className="border-match ms-1 flex flex-col gap-0.5 border-s-2 ps-3">
       {matches.map((m) => {
         // A match found only in the English translation shows that translation.
         const inTranslation = !!q && !m.text.toLowerCase().includes(q) && !!m.translation_en
@@ -167,12 +168,10 @@ function TranscriptMatches({ callId, matches, total, term }: { callId: string; m
           <li key={m.idx}>
             <Link
               href={`/calls/${callId}?seg=${m.idx}&q=${encodeURIComponent(term ?? "")}`}
-              className="hover:bg-gray-alpha-100 grid grid-cols-[44px_64px_minmax(0,1fr)] items-baseline gap-2 rounded-md px-1.5 py-1 text-xs"
+              className="hover:bg-gray-alpha-100 grid grid-cols-[40px_76px_minmax(0,1fr)] items-baseline gap-2 rounded-md px-1.5 py-1 text-xs"
             >
               <span className="text-subtle tabular">{clock(m.start_sec)}</span>
-              <span className="text-muted-foreground truncate">
-                {m.speaker === "agent" ? t("common.agent") : m.speaker === "customer" ? t("common.customer") : t("common.unknown")}
-              </span>
+              <SpeakerTag speaker={m.speaker} />
               <span dir={inTranslation ? "ltr" : "auto"} className="line-clamp-2 text-start text-[13px] [unicode-bidi:plaintext]">
                 <Highlight text={around(inTranslation ? m.translation_en! : m.text, q)} term={term} />
               </span>

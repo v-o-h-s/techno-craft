@@ -125,7 +125,7 @@ export function Highlight({ text, term }: { text: string; term?: string | null }
     <>
       {parts.map((p, i) =>
         i % 2 ? (
-          <mark key={i} className="bg-warning-soft text-foreground rounded-[3px] px-0.5">
+          <mark key={i} className="bg-match text-foreground rounded-[3px] px-0.5 font-medium">
             {p}
           </mark>
         ) : (
@@ -133,6 +133,22 @@ export function Highlight({ text, term }: { text: string; term?: string | null }
         ),
       )}
     </>
+  )
+}
+
+/** Agent / customer label, coloured so the two sides of a call are easy to tell apart. */
+export function SpeakerTag({ speaker, className }: { speaker: string; className?: string }) {
+  const { t } = useI18n()
+  return (
+    <span
+      className={cn(
+        "inline-flex w-fit items-center rounded-md px-1.5 py-px text-[11px] font-medium",
+        speaker === "agent" ? "bg-agent-soft text-agent" : speaker === "customer" ? "bg-customer-soft text-customer" : "bg-gray-alpha-100 text-muted-foreground",
+        className,
+      )}
+    >
+      {speaker === "agent" ? t("common.agent") : speaker === "customer" ? t("common.customer") : t("common.unknown")}
+    </span>
   )
 }
 

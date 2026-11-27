@@ -51,6 +51,11 @@
   --color-positive-soft: var(--positive-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
+  --color-agent: var(--agent);
+  --color-agent-soft: var(--agent-soft);
+  --color-customer: var(--customer);
+  --color-customer-soft: var(--customer-soft);
+  --color-match: var(--match);
   --color-negative: var(--negative);
   --color-negative-soft: var(--negative-soft);
 
@@ -93,6 +98,12 @@
   --warning-soft: rgb(234 141 12 / 0.12);
   --negative: rgb(205 43 49);
   --negative-soft: rgb(229 72 77 / 0.1);
+  /* Transcript speakers and search matches. */
+  --agent: rgb(37 99 235);
+  --agent-soft: rgb(37 99 235 / 0.1);
+  --customer: rgb(147 51 234);
+  --customer-soft: rgb(147 51 234 / 0.1);
+  --match: rgb(250 204 21 / 0.45);
   --chart-1: rgb(15 15 16);
   --chart-2: rgb(0 0 0 / 0.55);
   --chart-3: rgb(0 0 0 / 0.32);
@@ -139,6 +150,11 @@
   --warning-soft: rgb(251 191 36 / 0.12);
   --negative: rgb(248 113 113);
   --negative-soft: rgb(248 113 113 / 0.12);
+  --agent: rgb(96 165 250);
+  --agent-soft: rgb(96 165 250 / 0.14);
+  --customer: rgb(192 132 252);
+  --customer-soft: rgb(192 132 252 / 0.14);
+  --match: rgb(250 204 21 / 0.3);
   --chart-1: rgb(242 242 243);
   --chart-2: rgb(255 255 255 / 0.6);
   --chart-3: rgb(255 255 255 / 0.38);

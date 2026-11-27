@@ -13,6 +13,7 @@ import {
   PageHeader,
   Pill,
   SentimentBadge,
+  SpeakerTag,
   intentTone,
 } from "@/components/spectral/bits"
 import {
@@ -237,7 +238,6 @@ function Transcript({ segments, translate, focus, term }: { segments: Segment[];
     <ol ref={listRef} className="flex flex-col">
       {segments.map((s, i) => {
         const rtl = isRtl(s.text)
-        const agent = s.speaker === "agent"
         return (
           <li
             key={s.id}
@@ -249,15 +249,13 @@ function Transcript({ segments, translate, focus, term }: { segments: Segment[];
             )}
           >
             <div className="pt-0.5">
-              <p className={cn("text-xs font-medium", agent ? "text-foreground" : "text-muted-foreground")}>
-                {agent ? t("common.agent") : s.speaker === "customer" ? t("common.customer") : t("common.unknown")}
-              </p>
+              <SpeakerTag speaker={s.speaker} />
               <button
                 onClick={() => {
                   player.seek(Number(s.start_sec ?? 0))
                   player.play()
                 }}
-                className="text-subtle hover:text-foreground tabular mt-0.5 text-xs"
+                className="text-subtle hover:text-foreground tabular mt-1 block text-xs"
               >
                 {clock(s.start_sec)}
               </button>
