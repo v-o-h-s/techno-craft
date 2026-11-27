@@ -8,7 +8,7 @@ export class ApiError extends Error {
   }
 }
 
-async function parseError(res: Response): Promise<ApiError> {
+export async function parseError(res: Response): Promise<ApiError> {
   let detail: unknown = null
   let message = `Request failed (${res.status})`
   try {

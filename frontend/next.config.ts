@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
   experimental: {
     // Batches of call recordings go through the /api and /v1 rewrites to FastAPI.
     proxyClientMaxBodySize: "500mb",
+    // Assistant answers stream for minutes when the model is slow.
+    proxyTimeout: 600_000,
   },
   async rewrites() {
     return [

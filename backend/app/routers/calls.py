@@ -5,9 +5,10 @@ from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 from fastapi.responses import Response
 
 from app.config import get_settings
-from app.db import download_audio, get_db
+from app.db import get_db
 from app.security import CurrentMember
-from app.services import audio, exporters, preprocess
+from app.services import audio, exporters
+from app.services.search import safe_term as _safe, transcript_hits as _transcript_hits
 from app.services.pipeline import submit_calls
 
 router = APIRouter(prefix="/api/calls", tags=["calls"])
@@ -27,29 +28,6 @@ def _owned_call(call_id: str, user: dict) -> dict:
 
 def _segments(call_id: str) -> list[dict]:
     return get_db().table("segments").select("*").eq("call_id", call_id).order("idx").execute().data
-
-
-def _safe(q: str) -> str:
-    return q.replace(",", " ").replace("(", " ").replace(")", " ").strip()
-
-
-def _transcript_hits(company_id: str, q: str) -> dict[str, list[dict]]:
-    """Transcript lines matching q (original text or English translation), grouped by call."""
-    safe = _safe(q)
-    rows = (
-        get_db().table("segments")
-        .select("call_id, idx, speaker, start_sec, text, translation_en, calls!inner(company_id)")
-        .eq("calls.company_id", company_id)
-        .or_(f"text.ilike.%{safe}%,translation_en.ilike.%{safe}%")
-        .order("call_id").order("idx")
-        .limit(2000)
-        .execute().data
-    )
-    hits: dict[str, list[dict]] = {}
-    for r in rows:
-        r.pop("calls", None)
-        hits.setdefault(r.pop("call_id"), []).append(r)
-    return hits
 
 
 def _filtered(user: dict, columns: str, q, sentiment, purpose, intent, hits: dict | None = None):
@@ -170,35 +148,6 @@ def audio_url(call_id: str, user: dict = CurrentMember):
     call = _owned_call(call_id, user)
     signed = get_db().storage.from_(get_settings().audio_bucket).create_signed_url(call["storage_path"], 3600)
     return {"url": signed.get("signedURL") or signed.get("signedUrl"), "mime_type": call["mime_type"]}
-
-
-@router.get("/{call_id}/chunks")
-def list_chunks(call_id: str, user: dict = CurrentMember):
-    """The speech chunks preprocessing cut the call into, with what it measured."""
-    call = _owned_call(call_id, user)
-    rows = (get_db().table("call_chunks").select("idx, start_sec, end_sec, speech_sec, text")
-            .eq("call_id", call_id).order("idx").execute().data)
-    return {"preprocessing": call.get("preprocessing"), "chunks": rows}
-
-
-@router.get("/{call_id}/chunks/{idx}/audio")
-def chunk_audio(call_id: str, idx: int, user: dict = CurrentMember):
-    """One chunk's cleaned audio (16 kHz mono WAV), exactly what a chunked STT engine receives."""
-    call = _owned_call(call_id, user)
-    rows = get_db().table("call_chunks").select("start_sec, end_sec").eq("call_id", call_id).eq("idx", idx).limit(1).execute().data
-    stats = call.get("preprocessing") or {}
-    if not rows or "clipped_pct" not in stats:
-        raise HTTPException(404, "Chunk not found")
-    # Rebuilt from the measurement rather than read back, so a stored string never reaches ffmpeg.
-    filters = preprocess.filter_chain(float(stats["clipped_pct"]))
-    data = download_audio(call["storage_path"])
-    try:
-        wav = preprocess.clean_slice(data, float(rows[0]["start_sec"]), float(rows[0]["end_sec"]), filters,
-                                     float(stats.get("gain_db") or 0))
-    except preprocess.PreprocessError as e:
-        raise HTTPException(422, str(e))
-    base = call["filename"].rsplit(".", 1)[0]
-    return Response(wav, media_type="audio/wav", headers=exporters.disposition(f"{base}-chunk-{idx:03d}.wav"))
 
 
 @router.post("/{call_id}/retry")

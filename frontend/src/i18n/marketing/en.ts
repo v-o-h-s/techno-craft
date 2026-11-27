@@ -17,7 +17,7 @@ const marketing = {
     demoLabel: "Example: a billing call, transcribed and analysed",
     agent: "Agent",
     customer: "Customer",
-    chunk: "Chunk {n}",
+    chunk: "Part {n}",
     listening: "Transcribing…",
     ticket: "Ticket",
     intent: "Intent",
@@ -39,8 +39,8 @@ const marketing = {
     legend: "Each word stays in the script it was spoken in.",
     points: [
       { title: "Written as spoken", body: "Fillers, repetitions and dialect stay in the transcript, so you read what the customer actually said." },
-      { title: "Cleaned before it is heard", body: "Line hiss, hum and clipped audio are cleaned up, and quiet callers are brought up to a normal level." },
-      { title: "Cut where people pause", body: "Long calls are split at the silences, never in the middle of a word." },
+      { title: "Who said what", body: "Agent and customer are kept apart, so every line shows who was speaking." },
+      { title: "English alongside", body: "Each line can be shown with an English translation, for managers who don't read Darija." },
     ],
   },
   features: {
@@ -64,7 +64,7 @@ const marketing = {
     subtitle: "Your phone system sends the recording. Your CRM receives the result. Nobody uploads anything by hand.",
     items: [
       { title: "The call ends", body: "Your phone system sends the recording to Spectral with your own call ID." },
-      { title: "Spectral processes it", body: "The audio is cleaned and cut at silences, then transcribed and analysed." },
+      { title: "Spectral processes it", body: "The recording is transcribed, then analysed." },
       { title: "Your CRM gets the ticket", body: "A signed webhook delivers the transcript and analysis, usually within a minute." },
     ],
     docs: "Read the integration guide",

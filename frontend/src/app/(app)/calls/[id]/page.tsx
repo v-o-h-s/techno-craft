@@ -1,6 +1,7 @@
 "use client"
 
-import { AlertTriangle, Download, Languages, Loader2, RotateCcw, Trash2 } from "lucide-react"
+import { AlertTriangle, Download, Languages, Loader2, MessagesSquare, RotateCcw, Trash2 } from "lucide-react"
+import dynamic from "next/dynamic"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { toast } from "sonner"
@@ -32,6 +33,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { ShimmeringText } from "@/components/ui/shimmering-text"
 import { Skeleton } from "@/components/ui/skeleton"
 import { usePurposeLabel } from "@/lib/company"
@@ -41,6 +43,9 @@ import { clock, isRtl } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 const WORKING = ["queued", "transcribing", "analyzing"]
+
+// Reads the saved conversation from localStorage, so it renders in the browser only.
+const AssistantChat = dynamic(() => import("@/components/spectral/assistant-chat").then((m) => m.AssistantChat), { ssr: false })
 
 export default function CallPage() {
   const { id } = useParams<{ id: string }>()
@@ -58,6 +63,7 @@ export default function CallPage() {
   const focus = params.get("seg") != null ? Number(params.get("seg")) : null
   const [translateChoice, setTranslate] = useState<boolean | null>(null)
   const [retrying, setRetrying] = useState(false)
+  const [askOpen, setAskOpen] = useState(false)
   const focusSeg = focus != null ? call?.segments.find((s) => s.idx === focus) : undefined
   const matchInTranslation = !!term && !!focusSeg && !focusSeg.text.toLowerCase().includes(term.toLowerCase()) && !!focusSeg.translation_en
   // Until toggled, translations show when the searched words only appear in English.
@@ -117,6 +123,12 @@ export default function CallPage() {
           description={`${duration(call.duration_sec)} · ${t("call.uploaded", { ago: ago(call.created_at) })}`}
           actions={
             <>
+              {call.status === "done" && (
+                <button onClick={() => setAskOpen(true)} className={outlineBtn}>
+                  <MessagesSquare className="size-4" />
+                  {t("assistant.askAi")}
+                </button>
+              )}
               {call.segments.some((s) => s.translation_en) && (
                 <button
                   onClick={() => setTranslate(!translate)}
@@ -192,6 +204,22 @@ export default function CallPage() {
           <AnalysisPanel call={call} working={working} />
         </div>
       </div>
+      <Sheet open={askOpen} onOpenChange={setAskOpen}>
+        <SheetContent className="w-full gap-0 p-5 sm:max-w-[520px]">
+          <SheetHeader className="p-0 pb-3">
+            <SheetTitle>{t("assistant.callEmptyTitle")}</SheetTitle>
+            <SheetDescription dir="auto" className="truncate">{call.filename}</SheetDescription>
+          </SheetHeader>
+          <AssistantChat
+            storageKey={`spectral.assistant.call.${id}`}
+            callId={id}
+            className="flex-1"
+            emptyTitle={t("assistant.callEmptyTitle")}
+            placeholder={t("assistant.callPlaceholder")}
+            suggestions={["c1", "c2", "c3", "c4"].map((k) => t(`assistant.${k}`))}
+          />
+        </SheetContent>
+      </Sheet>
     </AudioPlayerProvider>
   )
 }

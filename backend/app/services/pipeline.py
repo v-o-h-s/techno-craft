@@ -1,4 +1,4 @@
-"""Call processing: storage → clean + chunk → STT → Gemini analysis → DB, one worker per call."""
+"""Call processing: storage → STT → Gemini analysis → DB, one worker per call."""
 
 import logging
 import time
@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 
 from app.config import get_settings
 from app.db import download_audio, get_db
-from app.services import analyzer, preprocess, webhooks
+from app.services import analyzer, embeddings, indexer, webhooks
 from app.services import company as companies
 from app.services.stt import STTError, get_stt
 
@@ -53,21 +53,10 @@ def process_call(call_id: str) -> None:
         return fail(f"Could not read the uploaded audio: {e}")
 
     db.table("calls").update({"status": "transcribing"}).eq("id", call_id).execute()
-    engine = get_stt()
-    stt_audio, stt_name, stt_mime, chunks = audio, call["filename"], call["mime_type"] or "audio/mpeg", None
-    prep = _prepare(call_id, audio)
-    if prep:
-        if prep.stats["speech_sec"] < MIN_SPEECH_S:
-            return fail("No speech was detected in this recording.")
-        stt_audio, stt_name, stt_mime = prep.mp3(), "cleaned.mp3", "audio/mpeg"
-        if engine.uses_chunks:
-            chunks = [{**c, "audio": prep.wav(c["start"], c["end"])} for c in prep.chunks]
     try:
-        stt = engine.transcribe(stt_audio, stt_name, stt_mime, call["duration_sec"], company, chunks=chunks)
+        stt = get_stt().transcribe(audio, call["filename"], call["mime_type"] or "audio/mpeg", call["duration_sec"], company)
     except STTError as e:
         return fail(str(e))
-    if prep and stt.get("chunk_texts"):
-        _save_chunks(call_id, prep.chunks, stt["chunk_texts"])
     if not stt["text"].strip() or not stt["segments"]:
         return fail("No speech could be recognised in this recording.")
 
@@ -107,36 +96,12 @@ def process_call(call_id: str) -> None:
         }
     ).eq("id", call_id).execute()
 
-
-MIN_SPEECH_S = 0.5
-
-
-def _prepare(call_id: str, audio: bytes) -> preprocess.Prepared | None:
-    """Cleans and chunks the recording; on failure the STT gets the original and the reason is kept on the call."""
-    if not preprocess.available():
-        get_db().table("calls").update({"preprocessing": {"skipped": "ffmpeg is not installed"}}).eq("id", call_id).execute()
-        return None
-    try:
-        prep = preprocess.prepare(audio)
-    except preprocess.PreprocessError as e:
-        log.warning("preprocessing failed for call %s: %s", call_id, e)
-        get_db().table("calls").update({"preprocessing": {"error": str(e)}}).eq("id", call_id).execute()
-        return None
-    get_db().table("calls").update({"preprocessing": prep.stats}).eq("id", call_id).execute()
-    _save_chunks(call_id, prep.chunks)
-    return prep
-
-
-def _save_chunks(call_id: str, chunks: list[dict], texts: list[str] | None = None) -> None:
-    rows = [
-        {"call_id": call_id, "idx": c["idx"], "start_sec": c["start"], "end_sec": c["end"], "speech_sec": c["speech_sec"],
-         "text": texts[i] if texts and i < len(texts) else None}
-        for i, c in enumerate(chunks)
-    ]
-    db = get_db()
-    db.table("call_chunks").delete().eq("call_id", call_id).execute()
-    if rows:
-        db.table("call_chunks").insert(rows).execute()
+    # The call is done either way; the assistant just can't search it by meaning until reindexed.
+    if embeddings.enabled():
+        try:
+            indexer.index_call(call_id)
+        except Exception:
+            log.exception("indexing call %s for the assistant failed", call_id)
 
 
 def _save_segments(call_id: str, segments: list[dict], meta: list[dict]) -> None:

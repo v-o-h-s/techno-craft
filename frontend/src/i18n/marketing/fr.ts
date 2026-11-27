@@ -22,7 +22,7 @@ const marketing: Widen<typeof enMarketing> = {
     demoLabel: "Exemple : un appel de facturation, retranscrit et analysé",
     agent: "Agent",
     customer: "Client",
-    chunk: "Segment {n}",
+    chunk: "Partie {n}",
     listening: "Transcription…",
     ticket: "Ticket",
     intent: "Motif",
@@ -44,8 +44,8 @@ const marketing: Widen<typeof enMarketing> = {
     legend: "Chaque mot reste dans l'écriture où il a été prononcé.",
     points: [
       { title: "Écrit comme c'est dit", body: "Hésitations, répétitions et dialecte restent dans la transcription : vous lisez ce que le client a vraiment dit." },
-      { title: "Nettoyé avant d'être écouté", body: "Le souffle, le ronflement et la saturation sont atténués, et les voix faibles sont ramenées à un niveau normal." },
-      { title: "Découpé aux pauses", body: "Les appels longs sont coupés dans les silences, jamais au milieu d'un mot." },
+      { title: "Qui a dit quoi", body: "L'agent et le client sont distingués : chaque ligne indique qui parlait." },
+      { title: "Anglais en regard", body: "Chaque ligne peut s'afficher avec sa traduction anglaise, pour les responsables qui ne lisent pas le darija." },
     ],
   },
   features: {
@@ -69,7 +69,7 @@ const marketing: Widen<typeof enMarketing> = {
     subtitle: "Votre standard envoie l'enregistrement. Votre CRM reçoit le résultat. Personne n'envoie de fichier à la main.",
     items: [
       { title: "L'appel se termine", body: "Votre standard envoie l'enregistrement à Spectral avec votre propre identifiant d'appel." },
-      { title: "Spectral le traite", body: "L'audio est nettoyé et découpé aux silences, puis retranscrit et analysé." },
+      { title: "Spectral le traite", body: "L'enregistrement est retranscrit, puis analysé." },
       { title: "Votre CRM reçoit le ticket", body: "Un webhook signé livre la transcription et l'analyse, en général en moins d'une minute." },
     ],
     docs: "Lire le guide d'intégration",

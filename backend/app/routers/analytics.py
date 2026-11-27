@@ -37,12 +37,15 @@ def analytics(
     granularity: str = Query("day", pattern="^(hour|day|week)$"),
     intent: list[str] = Query([]),
     sentiment: list[str] = Query([]),
+    purpose: list[str] = Query([]),
 ):
     q = get_db().table("calls").select("*").eq("company_id", user["company_id"])
     if intent:
         q = q.in_("intent", intent)
     if sentiment:
         q = q.in_("sentiment", sentiment)
+    if purpose:
+        q = q.in_("purpose", purpose)
     if days:
         start = datetime.now(timezone.utc) - timedelta(days=days)
     if start:

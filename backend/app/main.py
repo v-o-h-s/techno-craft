@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import get_settings
-from app.routers import analytics, auth, calls, company, developer, public_api
+from app.routers import analytics, assistant, auth, calls, company, developer, public_api
 
 logging.basicConfig(level=logging.INFO)
 
@@ -18,7 +18,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for r in (auth.router, company.router, calls.router, analytics.router, developer.router, public_api.router):
+for r in (auth.router, company.router, calls.router, analytics.router, assistant.router, developer.router, public_api.router):
     app.include_router(r)
 
 

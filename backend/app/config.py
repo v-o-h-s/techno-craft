@@ -28,6 +28,12 @@ class Settings(BaseSettings):
     llm_api_key: str
     llm_model: str = "ag/gemini-3.8-flash"
     llm_timeout_s: float = 180
+    # Assistant chat; empty means llm_model.
+    assistant_model: str = ""
+
+    # Embeddings for the assistant's semantic search (Voyage AI). Empty key disables them.
+    voyage_api_key: str = ""
+    voyage_model: str = "voyage-4"
 
     max_upload_mb: int = 100
     max_upload_total_mb: int = 500

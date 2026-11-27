@@ -7,9 +7,8 @@ import { useI18n } from "@/i18n/provider"
 import { cn } from "@/lib/utils"
 
 /**
- * The hero: one call being understood. A playhead runs across the recording, which is
- * already cut at its silences; each chunk's words appear as it finishes, then the
- * ticket fills in. Plays once on load; reduced-motion users get the finished state.
+ * The hero: one call being understood. A playhead runs across the recording, shown in
+ * parts; each part's words appear as the playhead passes it, then the ticket fills in. Plays once on load; reduced-motion users get the finished state.
  */
 
 const BARS = 112

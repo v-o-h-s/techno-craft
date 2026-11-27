@@ -10,6 +10,7 @@ import {
   Code2,
   Globe,
   LogOut,
+  MessagesSquare,
   Moon,
   PanelLeft,
   Phone,
@@ -44,6 +45,7 @@ const NAV = [
   { href: "/", label: "nav.speechToText", icon: AudioLines },
   { href: "/calls", label: "nav.calls", icon: Phone },
   { href: "/analytics", label: "nav.analytics", icon: ChartColumnBig },
+  { href: "/assistant", label: "nav.assistant", icon: MessagesSquare },
 ]
 const WORKSPACE = [
   { href: "/settings", label: "nav.company", icon: Building2 },
