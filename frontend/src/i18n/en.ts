@@ -231,6 +231,7 @@ const en = {
     noRisks: "No risks flagged.",
     keywords: "Top keywords",
     allIntents: "All intents",
+    exportSection: "Download this section as CSV",
     allSentiments: "All sentiments",
     clearFilters: "Clear filters",
     colAgent: "Agent score",

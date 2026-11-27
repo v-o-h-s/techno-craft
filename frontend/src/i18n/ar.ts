@@ -232,6 +232,7 @@ const ar: Dictionary = {
     noRisks: "لم تُرصد أي مخاطر.",
     keywords: "أبرز الكلمات المفتاحية",
     allIntents: "كل النوايا",
+    exportSection: "تنزيل هذا القسم بصيغة CSV",
     allSentiments: "كل المشاعر",
     clearFilters: "مسح عوامل التصفية",
     colAgent: "تقييم الموظف",

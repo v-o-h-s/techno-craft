@@ -232,6 +232,7 @@ const fr: Dictionary = {
     noRisks: "Aucun risque signalé.",
     keywords: "Mots-clés principaux",
     allIntents: "Toutes les intentions",
+    exportSection: "Télécharger cette section en CSV",
     allSentiments: "Tous les sentiments",
     clearFilters: "Effacer les filtres",
     colAgent: "Score agent",
