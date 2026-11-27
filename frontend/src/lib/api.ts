@@ -206,6 +206,7 @@ export interface Analytics {
     pct: number | null
     negative_rate: number | null
     avg_duration_sec: number | null
+    avg_agent_score: number | null
   }[]
   timeseries: {
     bucket: string

@@ -35,8 +35,14 @@ def analytics(
     start: datetime | None = None,
     end: datetime | None = None,
     granularity: str = Query("day", pattern="^(hour|day|week)$"),
+    intent: list[str] = Query([]),
+    sentiment: list[str] = Query([]),
 ):
     q = get_db().table("calls").select("*").eq("company_id", user["company_id"])
+    if intent:
+        q = q.in_("intent", intent)
+    if sentiment:
+        q = q.in_("sentiment", sentiment)
     if days:
         start = datetime.now(timezone.utc) - timedelta(days=days)
     if start:
@@ -73,6 +79,7 @@ def analytics(
                 "pct": _pct(len(cs), n),
                 "negative_rate": _pct(sum(1 for c in cs if c.get("sentiment") == "negative"), len(cs)),
                 "avg_duration_sec": _avg(c.get("duration_sec") for c in cs),
+                "avg_agent_score": _avg(c.get("agent_score") for c in cs),
             }
             for p, cs in by_purpose.items()
         ),
