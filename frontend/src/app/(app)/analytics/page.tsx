@@ -1,7 +1,10 @@
 "use client"
 
+import { format, parseISO } from "date-fns"
+import { arDZ, enUS, fr as frDate } from "date-fns/locale"
 import { ChartColumnBig, X } from "lucide-react"
 import { Suspense, useState } from "react"
+import { Bar, CartesianGrid, ComposedChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import useSWR from "swr"
 
 import { useBreadcrumbs } from "@/components/shell/app-shell"
@@ -46,9 +49,10 @@ function AnalyticsView() {
   const [range, setRange] = useState("all")
   const [intent, setIntent] = useState("all")
   const [sentiment, setSentiment] = useState("all")
+  const [gran, setGran] = useState<"hour" | "day" | "week">("day")
   const filtered = intent !== "all" || sentiment !== "all"
 
-  const qs = new URLSearchParams()
+  const qs = new URLSearchParams({ granularity: gran })
   if (range !== "all") qs.set("days", range)
   if (intent !== "all") qs.set("intent", intent)
   if (sentiment !== "all") qs.set("sentiment", sentiment)
@@ -139,6 +143,26 @@ function AnalyticsView() {
             <PurposeTable rows={data!.purposes} />
           </Section>
 
+          <Section
+            title={t("analytics.volume")}
+            description={t("analytics.volumeDesc")}
+            actions={
+              <div className="bg-gray-alpha-100 flex rounded-lg p-0.5">
+                {(["hour", "day", "week"] as const).map((g) => (
+                  <button
+                    key={g}
+                    onClick={() => setGran(g)}
+                    className={cn("h-7 rounded-md px-2.5 text-xs font-medium", gran === g ? "bg-background shadow-xs" : "text-muted-foreground")}
+                  >
+                    {t(`analytics.${g}`)}
+                  </button>
+                ))}
+              </div>
+            }
+          >
+            <TimeChart data={data!.timeseries} gran={gran} />
+          </Section>
+
           <div className="grid gap-4 lg:grid-cols-2">
             <Section title={t("analytics.sentSat")}>
               <StackedBar items={data!.sentiment} order={["positive", "neutral", "negative"]} />
@@ -150,19 +174,28 @@ function AnalyticsView() {
             </Section>
           </div>
 
-          <Section title={t("analytics.keywords")}>
-            <div className="flex flex-wrap gap-1.5">
-              {data!.keywords.map((kw, i) => (
-                <span
-                  key={kw.word}
-                  className={cn("bg-gray-alpha-100 inline-flex items-center gap-1 rounded-md px-2 py-1", i < 5 ? "text-sm font-medium" : "text-xs")}
-                >
-                  {kw.word}
-                  <span className="text-subtle tabular">{kw.count}</span>
-                </span>
-              ))}
-            </div>
-          </Section>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Section title={t("analytics.risks")} description={t("analytics.risksDesc")}>
+              {data!.risk_flags.length ? (
+                <RankedBars items={data!.risk_flags.map((r) => ({ ...r, pct: null }))} group="risk" colorFor={() => "bg-negative"} />
+              ) : (
+                <p className="text-muted-foreground text-sm">{t("analytics.noRisks")}</p>
+              )}
+            </Section>
+            <Section title={t("analytics.keywords")}>
+              <div className="flex flex-wrap gap-1.5">
+                {data!.keywords.map((kw, i) => (
+                  <span
+                    key={kw.word}
+                    className={cn("bg-gray-alpha-100 inline-flex items-center gap-1 rounded-md px-2 py-1", i < 5 ? "text-sm font-medium" : "text-xs")}
+                  >
+                    {kw.word}
+                    <span className="text-subtle tabular">{kw.count}</span>
+                  </span>
+                ))}
+              </div>
+            </Section>
+          </div>
         </div>
       )}
     </div>
@@ -172,6 +205,32 @@ function AnalyticsView() {
 const toneText = { positive: "text-positive", warning: "text-warning", negative: "text-negative", neutral: "" } as Record<string, string>
 
 const selectCls = "h-8! rounded-[10px] border border-gray-alpha-200 text-[13px] shadow-none hover:bg-gray-alpha-50"
+
+const DATE_LOCALES = { en: enUS, fr: frDate, ar: arDZ }
+
+function TimeChart({ data, gran }: { data: Analytics["timeseries"]; gran: string }) {
+  const { tl, locale, dir } = useI18n()
+  const fmt = (b: string) => format(parseISO(b), gran === "hour" ? "d MMM HH:mm" : "d MMM", { locale: DATE_LOCALES[locale] })
+  return (
+    <div className="h-[260px]">
+      <ResponsiveContainer width="100%" height="100%">
+        <ComposedChart data={data} margin={{ top: 8, right: 4, left: -16, bottom: 0 }}>
+          <CartesianGrid vertical={false} stroke="var(--gray-alpha-100)" />
+          <XAxis dataKey="bucket" reversed={dir === "rtl"} tickFormatter={fmt} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} minTickGap={24} />
+          <YAxis yAxisId="c" orientation={dir === "rtl" ? "right" : "left"} allowDecimals={false} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} tickLine={false} axisLine={false} />
+          <Tooltip
+            cursor={{ fill: "var(--gray-alpha-50)" }}
+            labelFormatter={(l) => fmt(String(l))}
+            contentStyle={{ background: "var(--popover)", border: "1px solid var(--border)", borderRadius: 10, fontSize: 12 }}
+          />
+          <Bar yAxisId="c" dataKey="positive" name={tl("enum", "positive")} stackId="s" fill="var(--positive)" maxBarSize={36} />
+          <Bar yAxisId="c" dataKey="neutral" name={tl("enum", "neutral")} stackId="s" fill="var(--chart-4)" maxBarSize={36} />
+          <Bar yAxisId="c" dataKey="negative" name={tl("enum", "negative")} stackId="s" fill="var(--negative)" radius={[4, 4, 0, 0]} maxBarSize={36} />
+        </ComposedChart>
+      </ResponsiveContainer>
+    </div>
+  )
+}
 
 function PurposeTable({ rows }: { rows: Analytics["purposes"] }) {
   const { t, duration } = useI18n()
