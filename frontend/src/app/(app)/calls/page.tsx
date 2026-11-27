@@ -10,7 +10,6 @@ import { PageHeader } from "@/components/spectral/bits"
 import { CallsTable } from "@/components/spectral/calls-table"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useI18n, type EnumGroup } from "@/i18n/provider"
-import { useCompany, usePurposeLabel } from "@/lib/company"
 
 const ALL = "all"
 
@@ -30,13 +29,10 @@ function KeyedCalls() {
 
 function Calls({ initialQuery }: { initialQuery: string }) {
   const { t } = useI18n()
-  const company = useCompany()
-  const purposeLabel = usePurposeLabel()
   useBreadcrumbs([{ label: t("nav.calls") }])
   const [q, setQ] = useState(initialQuery)
   const [debounced, setDebounced] = useState(q)
   const [sentiment, setSentiment] = useState(ALL)
-  const [purpose, setPurpose] = useState(ALL)
   const [intent, setIntent] = useState(ALL)
 
   useEffect(() => {
@@ -47,7 +43,6 @@ function Calls({ initialQuery }: { initialQuery: string }) {
   const filters = new URLSearchParams()
   if (debounced.trim()) filters.set("q", debounced.trim())
   if (sentiment !== ALL) filters.set("sentiment", sentiment)
-  if (purpose !== ALL) filters.set("purpose", purpose)
   if (intent !== ALL) filters.set("intent", intent)
   const filtered = filters.toString() !== ""
 
@@ -84,7 +79,6 @@ function Calls({ initialQuery }: { initialQuery: string }) {
           />
         </div>
         <Filter value={sentiment} onChange={setSentiment} placeholder={t("callsPage.sentiment")} options={["positive", "neutral", "negative"]} />
-        <Filter value={purpose} onChange={setPurpose} placeholder={t("callsPage.purpose")} options={(company?.categories ?? []).map((c) => c.key)} label={purposeLabel} />
         <Filter value={intent} onChange={setIntent} placeholder={t("callsPage.intent")} options={["complaint", "information_request", "service_request", "incident_report", "emergency", "follow_up", "other"]} group="intent" />
       </div>
 
