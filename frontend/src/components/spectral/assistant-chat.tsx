@@ -231,7 +231,7 @@ function Answer({ message }: { message: ChatMessage }) {
   return (
     <div className="group flex flex-col gap-2">
       <div className="text-[14px] leading-6">
-        <ReactMarkdown remarkPlugins={[remarkGfm]} components={MD}>
+        <ReactMarkdown remarkPlugins={[remarkGfm]} components={MD} disallowedElements={["img"]} unwrapDisallowed={false}>
           {md}
         </ReactMarkdown>
       </div>
@@ -310,6 +310,8 @@ const MD: Components = {
   ),
   th: ({ children }) => <th className="border-gray-alpha-200 border-b px-2 py-1.5 text-start font-medium">{children}</th>,
   td: ({ children }) => <td className="border-gray-alpha-100 tabular border-b px-2 py-1.5">{children}</td>,
+  // Answers are built from customer speech, so only our own call citations become links;
+  // anything else stays text and no image is ever loaded (see disallowedElements).
   a: ({ href, title, children }) =>
     href?.startsWith("/calls/") ? (
       <Link
@@ -320,8 +322,6 @@ const MD: Components = {
         {children}
       </Link>
     ) : (
-      <a href={href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
-        {children}
-      </a>
+      <span>{children}</span>
     ),
 }
