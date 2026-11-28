@@ -12,7 +12,7 @@ Every model is open-weight and can run on your own hardware. Hosted endpoints ar
 | Stage | Model | Where |
 |---|---|---|
 | Speech-to-text | Team fine-tune of `CohereLabs/cohere-transcribe-arabic-07-2026` (2B) for Darija/French telephone audio | `ASR/`, local |
-| Darija -> English hints | `zakaCH/Algerian-Darija-Translator` (NLLB-200 1.3B fine-tune) | `ASR/translator/`, local |
+| Darija -> English hints | Team fine-tune of `zakaCH/Algerian-Darija-Translator` (NLLB-200 1.3B fine-tune) | `ASR/translator/`, local |
 | Analysis and assistant | Gemma 4 (`gemma-4-31b-it` by default) | any OpenAI-compatible endpoint: Ollama, vLLM, or a hosted provider |
 | Semantic search (optional) | Qwen3-Embedding-0.6B (1024 dims) | any OpenAI-compatible `/embeddings` endpoint |
 
