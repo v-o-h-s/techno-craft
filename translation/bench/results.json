@@ -1,0 +1,466 @@
+{
+  "items": [
+    {
+      "set": "A",
+      "id": "cap14_ex01",
+      "text": "خويا التريسيتي راهي تروح وتجي كل نص ساعة وخايفين يتحرقولنا ليزاباري ف الدار",
+      "ref": "Brother, the electricity keeps cutting out and coming back every half hour, and we're afraid our home appliances will burn out."
+    },
+    {
+      "set": "A",
+      "id": "cap14_ex04",
+      "text": "3andi fuite ta3 l'eau sghira qodam le compteur ta3 l'électricité khayef tdir court-circuit",
+      "ref": "I have a small water leak near the electricity meter and I'm worried it will cause a short circuit."
+    },
+    {
+      "set": "A",
+      "id": "cap14_ex05",
+      "text": "قالولي ف l'agence باللي الدوسي تاع البرونشمون الجديد راهو عند المقاول يستنى الموافقة",
+      "ref": "They told me at the agency that the new connection file is with the contractor awaiting approval."
+    },
+    {
+      "set": "A",
+      "id": "cap14_ex07",
+      "text": "شحال البلافون تاع السحب اليومي بالكارط الذهبية ف الديستريبيتور",
+      "ref": "What is the daily ATM withdrawal limit with the Edahabia card?"
+    },
+    {
+      "set": "A",
+      "id": "cap14_ex09",
+      "text": "لازم تاخد هاد الكاشي حبة الصباح وحبة ف الليل مور الماكلة",
+      "ref": "You must take this tablet once in the morning and once at night after meals."
+    },
+    {
+      "set": "B",
+      "id": "cap01_ex01",
+      "text": "صباح الخير خويا حبيت نسقسي برك على لافاكتور تاع التريسيتي والغاز جاتني بزاف طالعة هاد التريميستر صباح النور خويا عطيني برك لا ريفيرونس تاعك اللي جاية الفوق على اليمين استنى دقيقة نجبد الورقة يا سامي جيبلي لافاكتور اللي فوق الطابلة الو راك معايا هاهي تلاتة وعشرين صفر ربعة مية وخمسين تسعة وستين ايه راهي تبان عندي هنا دارولك إيستيماسيون خاطر الكونتور راه لداخل وما قدرش يدخل ليرولوفور يرفد لانديكس بصح يا خويا أنا كنت فالدار علاش ما صوناش ولا خلى بون دو باساج"
+    },
+    {
+      "set": "B",
+      "id": "cap01_ex02",
+      "text": "السلام عليكم خويا سمحلي بغيت برك نفيريفي واحد le virement بعثوهولي البارح ف BaridiMob ومازال ما دخلش فالكونط وعليكم السلام خويا le virement داروهولك من compte CCP ولا carte à carte لالا بعثولي من la poste normal دارولي virement CCP وعطاوني le reçu بصح كي ندخل لـ l'application نلقى le solde ما تبدلش ايه normal خويا le virement تاع la poste يدي من ربعة وعشرين حتى لتمية وربعين ساعة باش يافيشي ف BaridiMob ماشي كيما تاع carte à carte اللي يدخل sûr خويا ما فيهاش problème زعما خاطر مول الشي راهو يستنى نكونفيرميلو باللي لحقوني الدراهم ايه ماتخافش كامل غير يبان ف le système يجيك un message فالتيليفون تاعك"
+    },
+    {
+      "set": "B",
+      "id": "cap02_ex01",
+      "text": "يا خويا كاينة ريحة تاع الغاز قوية بزاف تخرج من لا كاج تاع الكونتور فالباطيمة تاعنا"
+    },
+    {
+      "set": "B",
+      "id": "cap02_ex02",
+      "text": "حبيت نعرف برك علاش لافاكتور تاع هاد التريميستر جاتني مليون وميتين وأنا موالف نخلص ربع مية ألف"
+    },
+    {
+      "set": "B",
+      "id": "cap03_ex01",
+      "text": "أنا بن صالح مراد من حي السلام وهران لا ريفيرونس تاع لافاكتور هي ربعة وتمانين صفر واحد تلاتة وعشرين تسعمية وخمسة والمبلغ راهو تمن الاف وخمسمية دينار"
+    },
+    {
+      "set": "B",
+      "id": "cap03_ex02",
+      "text": "رقم الكونتور تاع الغاز هو زيرو سات تلاتة وتسعين ربعمية وعشرة ونيميرو تيليفون تاعي صفر ستة واحد وستين ربعة وعشرين خمسة وسبعين تمنية وتمانين"
+    },
+    {
+      "set": "B",
+      "id": "cap03_ex03",
+      "text": "وقع انفجار صغير ف البوطو تاع التريسيتي قدام ثانوية العقيد لطفي ف باب الزوار اليوم على التمنية ونص تاع الصباح"
+    },
+    {
+      "set": "B",
+      "id": "cap04_ex01",
+      "text": "التريسيتي راهي مقطوعة عندنا ف حيدرة ملي التمنية تاع الصباح وماشي غير حنا الباطيمة كامل راهي بلا ضو"
+    },
+    {
+      "set": "B",
+      "id": "cap04_ex02",
+      "text": "حبيت نخلص لافاكتور تاع الغاز بالتقسيط خاطر جاتني تلاتة ملاين وما نقدرش نخلصها ضربة وحدة راني متقاعد"
+    },
+    {
+      "set": "B",
+      "id": "cap05_ex01",
+      "text": "العميل: السلام عليكم خويا جاتني فاكتور تاع سونلغاز زوج ملاين وأنا الدار كانت مغلوقة تلت شهور كنا ف الخارج العون: وعليكم السلام خويا كي تكون الدار مغلوقة السيستام يدير إيستيماسيون على حساب العام اللي فات صور الكونتور تاعك بالتيليفون وجيب التصويرة لـ l'agence نديرولك فاكتور ريكتيفيكاتيف وتخلص غير واش كونسوميت صح العميل: يعطيك الصحة خويا غدوة الصباح نجيبها"
+    },
+    {
+      "set": "B",
+      "id": "cap05_ex02",
+      "text": "العميل: خويا البوطو تاع التريسيتي اللي ف الدخلة تاع الحومة طاح نصو ومعلق غير ف الخيوط العون: وين بالضبط خويا العميل: ف القبة قدام السوق المغطى العون: خلاص خويا ما يقربلو حتى واحد راني بعثت إشارة حمرا لـ l'équipe d'intervention يجو يقطعو الضو على السيكتور ويصلحوه دروك"
+    },
+    {
+      "set": "B",
+      "id": "cap06_ex01",
+      "text": "المتصل: يا خويا راني عييت نعيطلكم ملي البارح والتريسيتي مقطوعة والماكلة كامل فسدت ف الفريجيدار هادا ماشي سيرفيس قاع العون: عندك الحق خويا والله غير سمحلنا بزاف الكابل الرئيسي تقطع تحت الأرض والليلة إن شاء الله قبل التمنية يرجع الضو"
+    },
+    {
+      "set": "B",
+      "id": "cap06_ex02",
+      "text": "المتصل: راني خايف بزاف يا خويا الغاز راهو يصفر من التيو تاع الشوفو بان وولادي صغار ف الدار العون: ما تتقلقش خويا اغلق الفانا الرئيسية تاع الغاز وحل التواقي كامل رانا بعثنا l'urgence راهم على بعد خمس دقايق برك"
+    },
+    {
+      "set": "B",
+      "id": "cap07_ex01",
+      "text": "اليوم الصباح قطعولنا الضو بصح أنا كنت خلصت لافاكتور نهار الأحد ف لابوسط وقبلها نهار الخميس برك اللي جابها الفاكتور"
+    },
+    {
+      "set": "B",
+      "id": "cap07_ex02",
+      "text": "على العشرة تاع الليل طفا الكارتي كامل وقبلها على السبعة تاع العشية بدات التريسيتي ترمش وتنقص ومور نص الليل جاو ليكيب تاع سونلغاز رجعوها"
+    },
+    {
+      "set": "B",
+      "id": "cap08_ex01",
+      "text": "يا خويا راني شريت دار جديدة والكونتور مازالو باسم المالك القديم وحبيت نرجعو باسمي باش ما نطيحش ف المشاكل"
+    },
+    {
+      "set": "B",
+      "id": "cap08_ex02",
+      "text": "الديجونكتور تاع الدار راهو يطيح كل ما نشعل الفور والكليماتيزور مع بعض كاش ما نقدر نزيد ف لابويصونس تاع الكونتور"
+    },
+    {
+      "set": "B",
+      "id": "cap09_ex01",
+      "text": "العون: راني فعلتلك الدفع بالتقسيط ف السيستام دروك تقدر تخلص الشطر الأول ف l'agence العميل: بارك الله فيك خويا هكذا فريتها"
+    },
+    {
+      "set": "B",
+      "id": "cap09_ex02",
+      "text": "العون: هاد المشكل تاع البوطو المايل ما نقدرش نفريه من هنا راني حولت الدوسي تاعك لمديرية التوزيع يتصلو بيك"
+    },
+    {
+      "set": "B",
+      "id": "cap10_ex01",
+      "text": "العميل: يا خويا الدار راهي مغلوقة عندها ست شهور ما سكن فيها حتى واحد وكيفاش تجيني كونسوماسيون تاع التريسيتي ومن بعد يقولو خويا الصغير بات فيها سمانتين برك"
+    },
+    {
+      "set": "B",
+      "id": "cap10_ex02",
+      "text": "العون: ماتخافش خويا ليكيب تاعنا راهي تخدم چهار وعشرين ساعة على چهار وعشرين واليوم يجو يصلحولك البان ومن بعد ف التالي قالو بصح اليوم الجمعة ما يخرج حتى تقني حتى نهار الأحد"
+    },
+    {
+      "set": "B",
+      "id": "cap11_ex01",
+      "text": "العون: راني نوعدك خويا قبل الخمسة تاع العشية يكون التقني عندك يبدلك الديجونكتور العميل: وأنا غدوة الصباح نجي لـ l'agence نخلص واش بقى عليا"
+    },
+    {
+      "set": "B",
+      "id": "cap11_ex02",
+      "text": "العون: غير تبعثلنا تصويرة تاع لانديكس ف الإيميل نعاودو نحسبولك لافاكتور ف ظرف تمنية وأربعين ساعة"
+    },
+    {
+      "set": "B",
+      "id": "cap12_ex01",
+      "text": "العون: لازم تروح لـ l'agence تدي معاك لاكارط ناسيونال ولافاكتور القديمة وتخلص تسبيق تاع خمسين بالمية باش نطلقولك الغاز"
+    },
+    {
+      "set": "B",
+      "id": "cap12_ex02",
+      "text": "العون: طفي الديجونكتور الرئيسي دروك وما تمس حتى خيط راني نبعث ليكيب تاع الديباناج فورا"
+    },
+    {
+      "set": "B",
+      "id": "cap13_ex01",
+      "text": "خويا راني نعيط على جال لا فاك تاع التريسيتي والكونطوار راهو يديجونكتي كل دقيقة"
+    },
+    {
+      "set": "B",
+      "id": "cap13_ex02",
+      "text": "التقني قالي لازم تبدل الديجونكتور دي فرونسيال خاطر راهو قديم بزاف"
+    },
+    {
+      "set": "B",
+      "id": "cap15_ex01",
+      "text": "صباح الخير خويا راني نعيط من بوفاريك لا ريفيرونس تاعي تسعة وتمانين صفر واحد ربعمية وعشرين عندي ريحة تاع غاز قوية قدام الكونتور صباح النور خويا راني بعثتلك l'équipe d'urgence فورا"
+    },
+    {
+      "set": "B",
+      "id": "cap15_ex02",
+      "text": "العميل: جاتني لا فاك تاع التريسيتي زوج ملاين خاطر دارولي إستيماسيو العون: صور الكونتور وجيبو لـ l'agence غدوة نديرولك تصحيح"
+    },
+    {
+      "set": "B",
+      "id": "cap16_ex01",
+      "text": "خويا ديرلي هذاك الشي كيما درتوه لجارنا السمانة اللي فاتت على جال الكونتور"
+    },
+    {
+      "set": "B",
+      "id": "cap16_ex02",
+      "text": "السلام عليكم راني نعيط من حي النصر كاينة كوبير تاع"
+    },
+    {
+      "set": "C",
+      "id": "Test1.wav",
+      "text": "السلام عليكم، معكم سونلغاز، كيفاش نقدر نعاونكم؟ عليكم السلام خويا، والله يا خويا وين راه مار، تريسيتي من البارح وهي ما كانش في ستيزي ولدو. معليش تقولنا واش صرا exact، كاش ما طاحت حاجة en panne عندكم في الحومة؟ والله ما على بالي، ملي بدات الشتا والريح راهي تهب، وتريسيتي ما كانش، راني شاك في كاش câble ولا حاجة طاحت عليه الشجرة وتقطع. OK صح فهمتك، تسما كاش ما câble تقطعت مالك. normalement oui. أيا ok، معليش برك تمدلنا votre référence client باش نديرو la réclamation. صح، zéro zéro cinq، quarante-neuf، soixante-seize، soixante-quinze، quarante-huit. ok صح، اصبر شوية برك نكتبها. ok، لقيتها c'est عمر، هادي هي؟ هاديك هي، ok هادي هي. bon، رانا بعثنا l'équipe technique نتاعنا. وغادي نمدلك numéro نتاع réclamation، اكتبه عندك باش كي يجيو عندك تمده لهم. OK. خويا، خويا نسقسيك برك، معليش شحال طولوا، parce que والله غير كرهنا كيما كرهنا هكا. maximum يومين هكذاك. آه والله غير يومين بزاف، ما تقدروش تخفوا علينا شوية. OK، راح نديروا le maximum نتاعنا باش نحلوا le problème نتاعكم بأسرع وقت. هيا هيا، bon، اكتب برك le numéro نتاع réclamation عندك. OK OK، باش دقيقة نجيب ورقة وستيلو. روح راني نكتب. zéro sept. أها. huit. أها. quarante. أها. تلاتة وعشرين. صحيت هذيك c'est bon هذي هي. صحيح. أيا OK صحيت خويا. ما تطولوش برك. صح."
+    },
+    {
+      "set": "C",
+      "id": "Test1.wav",
+      "text": "السلام عليكم، معاكم سوميل ڨاز، كيفاه نقدر نعاونكم؟ عليكم السلام خويا. والله يا خويا ونورمار، تريسيتي من البارح وهي ما كانش في ستيزي ولدها. معليش تقولنا واش صرا exact كاش ما طاحت حاجة en panne عندكم في الحومة. والله ما على بالي ملي بدا الشتا والريح راهي تهب وتريسيتي ما كانش، راني شاك في كاش كابل ولا حاجة طاحت عليه شجرة وتقطع. أوكي صح فهمتك، تسمى كاش ما كابل تقطع تمالك. نورمالمون oui. أيا OK. معليش برك تمدلنا votre référence client باش نديرو la réclamation. صح، zéro, zéro, cinq, quarante-neuf, soixante-seize, soixante-quinze, quarante-huit. OK صح، اصبرت شوية برك نكتبها. OK. لقيتها c'est عمر، هذي هي. هذيك هي. OK، هذي هي. Bon، رانا بعثنا l'équipe technique نتاعنا. وغادي نمدلك نيميرو نتاع réclamation كتبه عندك باش كي يجيو عندك تمده لهم. OK. خويا خويا نسقسيك برك معليش شحال طولوا باسكو والله غير كرهنا كيما كرهنا هكا. maximum يومين هكداك. اه والله غير يومين بزاف ما تقدروش تخفوا علينا شوية. OK راح راح نديروا le maximum نتاعنا باش نحلوا le problème نتاعكم باسرع وقت. هيا هيا. Bon. كتب برك النيميرو نتاع réclamation عندك. OK OK، باش دقيقة نجيب ورقة وستيلو. نروح نكتب. زيرو سبعة. أها. huit. أها. أربعين. أها. ثلاثة وعشرين. صحيت هذيك c'est bon هذي هي. صح. أيا OK صحيت خويا. ما طولوش برك. صح."
+    },
+    {
+      "set": "C",
+      "id": "2026-11-27_02:39:52 to 02:40:12.mp3",
+      "text": "Agent: السلام عليكم Sonelgaz\nCustomer: وعليكم السلام ورحمة الله\nCustomer: خويا la facture تاع الغاز علاه راهي طالعتلي كيما هاك؟\nAgent: خويا بشكيت راك consommé تريسيتي أنا خاطيني، وإذا كاش ما كاين problème شوف le compteur ولا شوف كاش ما عندك fuite تاع تريسيتي\nCustomer: يا صاحبي با با با با با با با با با"
+    },
+    {
+      "set": "C",
+      "id": "gas-bill-complaint.mp3",
+      "text": "Agent: السلام عليكم Sonelgaz.\nCustomer: وعليكم السلام ورحمة الله.\nCustomer: خويا، la facture تاع الغاز علاه طلعتلي كما هاك؟\nAgent: آه خويا، بشكيت راك consommé تريسيتي، أنا خاطيني، وإذا إذا كاش ما كاين problème شوف le compteur ولا شوف كاش ما عندك fuite تاع تريسيتي.\nCustomer: يا صاحبي با با با با با با با با با!"
+    },
+    {
+      "set": "C",
+      "id": "gas-bill-complaint.mp3",
+      "text": "Agent: السلام عليكم Sonelgaz.\nCustomer: وعليكم السلام ورحمة الله.\nCustomer: يا خويا la facture تاع الغاز علاه طلعتلي كيما هاك؟\nAgent: يا خويا بشكيتك راك consommé تريسيتي، أنا خاطيني، وإذا كاش ما كاين problème شوف الـ compteur ولا شوف كاش ما عندك fuite تاع تريسيتي.\nCustomer: يا صاحبي با با با با با با با با با!"
+    },
+    {
+      "set": "C",
+      "id": "2026-11-26_23:20:27 to 23:20:38.mp3",
+      "text": "Agent: ألو Sonelgaz.\nCustomer: واش راهم يهدروا هذو؟\nCustomer: خف علينا يا صاحبي.\nCustomer: يا خو الـ prix تاعكم غالي يا صاحبي، رانا في الميريكان؟ علاه الـ électricité غالية كيما هاك؟"
+    },
+    {
+      "set": "C",
+      "id": "appel-3303-04.mp3",
+      "text": "Customer: Il y a une odeur de gaz dans l'escalier.\nCustomer: Il y a une odeur de gaz dans l'escalier.\nCustomer: Il y a une odeur de gaz dans l'escalier."
+    },
+    {
+      "set": "C",
+      "id": "2026-11-26_23:20:27 to 23:20:38.mp3",
+      "text": "Agent: الو Sonelgaz.\nCustomer: واش راهم يهدروا هاذو؟\nCustomer: خفنا الدراري يا صاحبي.\nCustomer: يا خو le prix تاعكم غالي يا صاحبي، رانا في الميريكان؟ علاه l'électricité غالية كيما هاك؟"
+    }
+  ],
+  "models": {
+    "algerian-nllb-1.3b": {
+      "seconds": 126.4,
+      "translations": {
+        "cap14_ex01": "The Tressiti brothers are coming and going every half hour and are afraid of burning us in the house.",
+        "cap14_ex04": "I have a hot water fountain outside the electricity computer that's afraid to short-circuit",
+        "cap14_ex05": "I was told at the agency that the new Bronsmon's contract is with the contractor waiting for approval",
+        "cap14_ex07": "How much is the daily withdrawal fee with the Gold Card at the distributor",
+        "cap14_ex09": "You should take this cash as a morning pill and as an evening pill after meals",
+        "cap01_ex01": "Good morning my dear I just wanted to ask about the Tricity factor and the gas came to me very late this trimester morning light my dear just give me your references coming up on the top right wait a minute I'll pull the paper, Sammy bring me the factor on the top of the table What you have with me is here is twenty-three zero four hundred fifty-nine sixty-one It seems I have your estimation here because the counter is inside and he couldn't get into the air conditioner to return the index but really, man, I was at home why didn't they save it or leave it Bon du Pasage",
+        "cap01_ex02": "Peace be upon you guys, I'm sorry I just want to send someone a transfer they sent me yesterday at BaridiMob and they still haven't entered the account and peace be on you guys, the transfer was made from CCP account or carte à carte or no, send me from normal post I made a CCP transfer And they gave me the receipt but when I log into the app I find the money doesn't change anything normal except for the mail transfer I make from twenty-four to three hundred and forty hours to reach BaridiMob is not like the carte à carte that I'm sure there's no problem because the owner of the thing is waiting for me to confirm that I'm entitled to the money so don't worry, it'll just show up in the system and send you a message on your phone.",
+        "cap02_ex01": "Man, there's a very strong gas smell coming out of the counter cage in our bathroom",
+        "cap02_ex02": "I just want to know why the factor for this trimester made me a million and a half while I had to pay a quarter of a hundred thousand",
+        "cap03_ex01": "I'm Salih Ben Murat from Hiwal El-Salam and Haran La Reference of the factor is four eighty zero one twenty three ninety five and the amount is worth one thousand five hundred dinars",
+        "cap03_ex02": "The gas counter number is zero sat three ninety four hundred and ten and my phone number is zero six one sixty four twenty five seventy eight eighty",
+        "cap03_ex03": "There was a small explosion in the tresseti's boot in front of Colonel Latif's high school at the visitor's gate today at 8:30 in the morning",
+        "cap04_ex01": "The tritium is cut off at our place in Hydra since 8am and it's not just us all the potatoes are without light",
+        "cap04_ex02": "I want to pay the gas invoice in installments because I got three million and I can't pay it once because I'm retired",
+        "cap05_ex01": "Customer: Hello guys, I got a bill for solar gas for two milligrams while the house was occupied for three months while we were abroad. Please help: and for you guys, when the house is occupied, the system makes an estimate based on last year's pictures of your counter by phone and brings Photography for the agency We will make you a rectificative invoice and pay only what the customer actually consumes: he gives you good health, and tomorrow morning I'll bring it.",
+        "cap05_ex02": "Customer: My brother's Trisiti boot that was in the feed entry fell flat and hangs only in the wires. Help: where exactly is my client's brother: in the dome in front of the covered market. Help: stop my brother, don't approach anyone. I'm sending a red signal to the intervention team. They come to turn off the light on the sector and fix it now",
+        "cap06_ex01": "The caller: My dear, I'm tired of calling you yesterday and the tray is broken and all the food is broken in the fridgethis isn't a service at all: you're right, my dear, and I swear we've been very sorry for the main cable being cut underground and tonight, God willing, before 8 o'clock the lights will come back",
+        "cap06_ex02": "The caller: I'm really scared, man, the gas is blowing from the show's TV and my little kids at the help desk: don't worry, man, turn off the main gas valve and turn off all the alarm bells. We're sending the emergency. They're only five minutes away.",
+        "cap07_ex01": "This morning they turned off the lights for us but I had finished the invoice on Sunday at La Poste and only accepted it on Thursday which brought the invoice.",
+        "cap07_ex02": "At ten o'clock at night, he turned off the whole card and kissed it at seven o' clock in the evening, and the trace started blinking and shrinking and after midnight, they came to Sunelgaz's league and got it back.",
+        "cap08_ex01": "Man, I bought a new house and the counter is still in the old owner's name and I want to return it in my name so I don't get into trouble",
+        "cap08_ex02": "The house's decanter is falling down every time I turn on the oven and the air conditioner together so I can't add in the position of the counter",
+        "cap09_ex01": "Help: I made the installment payment for you in the system so now you can pay the first installment in the customer's agency: God bless you, my brother, I saved it like this",
+        "cap09_ex02": "Help: This problem with the slanted boot I can't handle from here because I've turned your desk over to the distribution department to call you",
+        "cap10_ex01": "Customer: My dear, the house has been empty for six months and no one has lived in it and how did you get me a Tricity consumable and then tell my little brother that it's only been there for two weeks",
+        "cap10_ex02": "Help: Don't be afraid, my friend, our kitchen is working twenty-four hours every day and today he comes to fix the pan for you and then the next day he says, but today Friday he won't leave until you get ready until Sunday afternoon.",
+        "cap11_ex01": "Help: I'll call you my brother before 5:00 p.m. if the technician is there to replace the customer manager for you: and I'll come to the agency tomorrow morning to pay what's left over for me",
+        "cap11_ex02": "Help: If you send us a picture of Landex in the email, we will charge you for the factor again within forty-eight hours",
+        "cap12_ex01": "Help: You need to go to the agency and take your old National cards and invoices with you and pay a 50% advance to get the gas for you",
+        "cap12_ex02": "Help: Turn off the main dejunctor now and don't touch any thread I'm sending the debanag liquid immediately",
+        "cap13_ex01": "Man, I'm calling the tressiti's cell phone and the counter is calling you every minute",
+        "cap13_ex02": "The technician told me you need to change the Dejunctor Froncial because it's too old",
+        "cap15_ex01": "Good morning, my dear I'm calling from Bofarik La Reference of nine eighty zero one forty twenty I have a strong gas smell in front of the counter, morning light, my dear, I'm sending you the emergency team immediately",
+        "cap15_ex02": "Client: I got a nice Tricity pack because I took the help assessment: take the counter photos and bring them to the agency tomorrow, we'll make you a fix.",
+        "cap16_ex01": "Please do this to me just like you did to our neighbor last week over the counter",
+        "cap16_ex02": "Peace be upon you, I'm calling from Nasr neighborhood where there's a copper mine",
+        "Test1.wav": "Hello everyone, hello to you guys  yes, how can I help you? Peace be upon you guys. I swear to God, my brothers and sisters, Tricy has been gone since yesterday while she wasn't at her son's party. You might want to tell us exactly what happened if nothing happened in your pantry. I swear I don't remember when winter started and the wind was blowing and Trisiti wasn't there, I'm thinking about a cable or something that a tree fell on and cut off. Okay, I understand you correctly, it's called cash if you're bored. Normally yes. Okay okay. It's okay, we just moderated your client reference so we can make the complaint. That's right, zero, zero, five, forty-nine, sixty-six, fifteen, forty eight. Okay, okay, I just waited a bit to write it. OK. I found it is Omar, that's it. That's it. Okay, that's it. Okay, we sent our technical team. And I will send you a number of complaints written by you so that when they come to you, you can extend it to them. OK. My brothers and sisters, I'm just asking you how long they lasted because God hated us just as much as He hated us like this. Maximum two days like that. Oh, I swear it's only two days so you can't hide from us for a bit. OK, we will do our utmost to solve your problem as quickly as possible. Come on, come on. Good. He just wrote Nimiro a complaint to you. OK OK, for a minute I'll get a stilo sheet. I'll go write. Zero seven. Oh yeah. stop. Oh yeah. Forty. Oh yeah. Twenty-three. I thought that's good, that's it. Right. Oh okay, hello my friend. It just didn't last long. Right.",
+        "2026-11-27_02:39:52 to 02:40:12.mp3": "Agent: Peace be upon you Sonelgaz Customer: Peace be upon you and God's mercy Customer: What's the gas bill for me like this? Agent: My brother complained that you consumed Trisity I cheated, and if there's no problem check the computer or check if you don't have Trisity's poop Customer: oh my friend",
+        "gas-bill-complaint.mp3": "Agent: Greetings Sonelgaz. Customer: Peace be upon you and God's mercy. Customer: My dear, did you charge me the gas bill like this? Agent: Brother, with your complaint you're using Trisity, I cheated on you, and if there's no problem check the computer or check if you don't have Trisity footage. Customer: Oh my friend, Baba Baba Baba Baba!",
+        "2026-11-26_23:20:27 to 23:20:38.mp3": "Agent: El Sonelgaz. Customer: What are they talking about? Customer: We hid the kids, man. Customer: Hey, your price is expensive, my friend, are we in the United States? Why is electricity so expensive?",
+        "appel-3303-04.mp3": "Customer: There's a gas smell in the stairs. Customer: There's a gas smell in the stairs. Customer: There's a gas smell in the stairs."
+      },
+      "chrf_A": 44.2
+    },
+    "nllb-1.3b-base-ary": {
+      "seconds": 120.1,
+      "translations": {
+        "cap14_ex01": "Brother Trisity is coming and going every half an hour and we are afraid that we will be burned at the stake at home.",
+        "cap14_ex04": "3andi fuite ta3 l'eau sghira qodam le compteur ta3 l\"électricité khayef tdir court-circuit",
+        "cap14_ex05": "They told me at the agency that the new brushes are at the contractor's waiting for approval.",
+        "cap14_ex07": "How much is the daily withdrawal fee with the gold card at the distributor ?",
+        "cap14_ex09": "You must take this pill in the morning and one in the evening after eating.",
+        "cap01_ex01": "Good morning brother. I like to drink. Thank you for the treacle factor and the gas. I'm very tired this semester. Hello, I have a three twenty zero four hundred fifty nine sixty-six A. It looks like I have an estimation because the counter is inside and can't get in. The Bon du Passage",
+        "cap01_ex02": "Hello guys, sorry, I need a bank transfer. The transfer was sent to me yesterday at BaridiMob and I still haven't entered the account. Hello guys, the transfer was made from a CCP account or a carte à carte. And they gave me the correct receipt to enter the application to receive the balance without any change what normal brother the transferment to the post office from twenty-four to one hundred and forty hours to arrive at BaridiMob is not like a carte à carte. He enters safe brother there is no problem even though he has the money he is waiting for me to confirm that I have received the drachma yes don't worry completely but it seems in the system you get a message on your phone",
+        "cap02_ex01": "Brother, there's a very strong gas smell coming from the counter in the bathroom.",
+        "cap02_ex02": "I'd like to know why the factor for this semester brought me a million and two hundred and I'm willing to pay a quarter of a hundred thousand.",
+        "cap03_ex01": "I am Ben Salih Murad from the neighborhood of Salaam Oran. The reference value is eighty-four eighty-zero one twenty-three ninety-five and the amount is eight thousand five hundred dinars.",
+        "cap03_ex02": "The number of the gas counter is zero sat three ninety fourteen ten and the telephone number is zero sixteen one sixty four twenty five seventy eighty eight.",
+        "cap03_ex03": "A small explosion occurred in the bus stop at Trisity in front of the colonel's high school at 8:30 a.m.",
+        "cap04_ex01": "The Tricity is cut off in Hyderabad from eight o'clock to eight in the morning and we are the only ones with no lights.",
+        "cap04_ex02": "I want to pay the gas bill in installments because I got three million dollars and I can't pay it once I'm retired.",
+        "cap05_ex01": "Client: Hi guys, I got a factor of a couple of million when I was at home. The house was closed for three months. We were out of the country. Photography for l'agence I'll send you a corrective factor and pay only if you consume correctly. The client: I'll give you the health certificate tomorrow morning. I'll bring it.",
+        "cap05_ex02": "Client: Brother the boat of the Tricity which is in the entrance to the hamma fell half way and hangs but in the threads Help: where exactly is Brother the client: in the dome in front of the covered market Help: hello Brother no one comes nearer I sent a red signal to l'équipe d'intervention They're going to turn off the lights on the sector and fix it up.",
+        "cap06_ex01": "The caller: O brother I came to inform you that yesterday the trustee was cut off and the whole meal was spoiled in the fridge This is not a service under the help: you have the right brother God has not allowed us too much the main cable is cut underground and tonight God willing before eight o'clock the light will come back",
+        "cap06_ex02": "The caller: I'm very scared, brother, the gas is whistling from the sky. I see my kids are in the emergency room. Don't worry, brother. Shut down the main van.",
+        "cap07_ex01": "This morning we cut the lights correctly. I was paying for the invoice on Sunday in Lapost and before that on Thursday, the invoice was delivered.",
+        "cap07_ex02": "At ten o'clock at night, the whole car was flown out, and before that at seven at night the Tricity began to dim and diminish, and after midnight they came to pick up the Sunlgaz and returned it.",
+        "cap08_ex01": "Brother, I bought a new house and the counter is still in the name of the old owner and I wanted to return it to my name so as not to get in trouble.",
+        "cap08_ex02": "The manager of the house is pulling all the lights and the air conditioner together so that I can't add more poison to the counter.",
+        "cap09_ex01": "Help: I made you the payment by installment in the system Drok you can pay the first half in l'agence Client: Blessed be you brother so I will pay it",
+        "cap09_ex02": "Help: This is a problem with the mailboxes. I can't see it from here. I've turned over your files to the distribution department. They'll call you.",
+        "cap10_ex01": "Client: My brother, the house is closed for six months and no one lives in it. How can I get consumptions from the Trinity and then say that my little brother has sixty pools?",
+        "cap10_ex02": "Help: Don't be afraid brother to take care of us. I'm working twenty-four hours on twenty four and today they come to fix the pan and then the next day they say that it's Friday.",
+        "cap11_ex01": "Help: I want to see you before five o'clock in the evening, the technician will be at your disposal and the client will replace you. I will come to the agency tomorrow morning and pay for the rest.",
+        "cap11_ex02": "Help: If you don't send us a picture of your index in an email, we'll get back to you within eighty-four hours.",
+        "cap12_ex01": "Help: You have to go to the agency, bring your old national card and your old invoice, and pay an advance of fifty percent to get the gas.",
+        "cap12_ex02": "Help: Turn off the main director Druk and don't even touch a thread. I'll send you a receipt immediately.",
+        "cap13_ex01": "Brother, I'm going to call Gal La Vaque from Trieste and the counter is calling me every minute.",
+        "cap13_ex02": "The technician told me that you should replace the Director de France because it's too old.",
+        "cap15_ex01": "Good morning, I'm calling from Bovarik la Reverence. It's nine eighty zero one fourteen twenty. I have a strong gas smell in front of the counter.",
+        "cap15_ex02": "Client: I've got a couple of million dollars from the Treasury Department. I need help. I'll get the counter photos to the agency tomorrow, and I'll give you a correction.",
+        "cap16_ex01": "Brother, show me the same thing you did to our neighbor the other day at the counter.",
+        "cap16_ex02": "Hello , I 'm calling from the vicinity of Nasr .",
+        "Test1.wav": "Hello , this is Sumiel Hazz , how can I help you ? Good morning to you . Dear Mr. and Mrs. Normar , Mrs. Tracy was not at her son's birthday party yesterday . Please let us know if it is accurate in case something went wrong in your kitchen . I don't care if it's winter and the wind is blowing and there's no trident, I'm just looking for a cable or something that fell off a tree and broke. Okay , I got you right , it's called a cable-less cash register. Normally yes . Anything is fine. Please give us your client reference to process the complaint. Right , zero , zero , five , forty-nine , sixty-six, sixty five, forty-eight . OK , I've been waiting a while to write it. OK . I found it. It's old. That's it. That's it. OK , here it is . Well , we have sent our technical team . I'd like to send you the number of the complaint book you have so that you can get it back to me. OK . Brother , brother , I am going to drink to you with a glass of water . I don't know how long you have been drinking, but God hates us so much . That's a maximum of two days. Oh , it's only been a couple of days . You can't hide from us for a while. OK . We will do our best to solve your problem as quickly as possible . Go on , go on . Very well . Write down your claim number . OK , OK , in a minute I'll get a sheet of paper and a stylus. I'm going to write. Zero seven . There it is . Eight . There it is . Forty . There it is . Twenty three . I think that's good. That's it. That's right. I'm all right, my brother. It's not that long. That's right.",
+        "2026-11-27_02:39:52 to 02:40:12.mp3": "Agent: Hello to you Sonelgaz Customer: God's peace and mercy be upon you Customer: Can I have the gas bill on the way out ? Agent: Hi, I have a complaint about Consommé Tricity. I made a mistake, and if there is no problem, check with the compteur or see if you have a Tricity account. Customer: Hey buddy , what are you doing ?",
+        "gas-bill-complaint.mp3": "Agent: How are you , Sonelgaz ? Customer: God's peace and mercy be with you. Customer: Sir , did the gas bill come up like this ? Agent: Sir , I have a complaint about the consommé tritié , I am wrong , and if there is no problem check with the compteur or see if you have a ticket to the tritié . Customer: My friend , please !",
+        "2026-11-26_23:20:27 to 23:20:38.mp3": "Agent: Hello , Sonelgaz . This is my office . Customer: Are they going to waste this ? Customer: We are afraid of the dark , my friend . Customer: Is your price too high , my friend , I am in America ? Is electricity that expensive ?",
+        "appel-3303-04.mp3": "Customer: There is a gas smell in the stairs . Customer: There is a gas smell in the stairs . Customer: There is a gas smell in the stairs ."
+      },
+      "chrf_A": 46.9
+    },
+    "moroccan-nllb-600m": {
+      "seconds": 78.5,
+      "translations": {
+        "cap14_ex01": "my thirty-year-old brother just comes in every half an hour and threatens to burn us at home",
+        "cap14_ex04": "3andi fuite ta3 l'eau sghira qodam le compteur ta3 lélectricité khayef tdir court-circuit",
+        "cap14_ex05": "the agency said that the new systems performance is pending for the contractors approval.",
+        "cap14_ex07": "how many bills per day were withdrawn with a gold card in the distributor",
+        "cap14_ex09": "you have to take this cup in the morning and drink it at night after eating",
+        "cap01_ex01": "good morning, brother i want to ask you for a pond on the trissiet and gas meter and i'm really excited about this semester morning light brother give me your pond on the upper right hand the reference taxis please wait a minute and i'll get the paper or sammy jibley the meter over the table wlack with me is 234. i was thinking, why didn't you sign up for the meter inside, and why couldn't the meter get in to pick up the notebook correctly, brother. i was in the house, so i didn't sign up or leave it alone bon du bagage",
+        "cap01_ex02": "hi, i'm sorry i need a receipt for this change, just yesterday i sent it over to baridi mob and it didn't arrive in the bank account yet and tell you guys how much money did you put in your bank account (ccp) or your credit card if you didn't receive money from the normal mail order of the ccp. and they gave me the correct receipt to go in the app to get the payment i didn't change my normal brother and the post office transfer from 24 hours to 24 hours to reach baridi mob not like your normal post office card sure go in there is no problem claiming that the customer is waiting for a confirmation that the customer has arrived yes don't be afraid to show up in the system to receive a message on your phone",
+        "cap02_ex01": "brother there is a very strong gas smell coming from the black cabin in our boat",
+        "cap02_ex02": "i'd like to know why the leverage on this semester is $250,000 and i'm willing to pay a quarter of a thousand",
+        "cap03_ex01": "ana ben salih مراد of the peace district and harap la refraction of the lafactor is 84000 dhs",
+        "cap03_ex02": "the gas meter is zero, and the phone number is zero, 645.",
+        "cap03_ex03": "a small explosion at the trissiet ship ahead of the fire engine's second gate at the visitors gate today at 8:30 a.m.",
+        "cap04_ex01": "the thirsty are cut off at our pool at 8am and it's not just us that the whole ship is without the light",
+        "cap04_ex02": "i like to pay the gas factor at a discount because i get paid three million dollars and i can't pay it for one ounce of my retirement",
+        "cap05_ex01": "customer: hi, i received a billet from sonlgas a couple of months ago while i was staying in hong kong for three months while i was abroad, i hope you could help me. hi, i was wondering about how the system was working and doing trading last year. the agent's picture will send you a receipt for the purchase and pay only if the customer is in good shape: get your brother health and get it back tomorrow morning",
+        "cap05_ex02": "the customer: the tricycle boat at the entrance to the yard fell apart and was tied only in the helmet wire, exactly where the customer was: at the dome in front of the covered market, where the helmet was: no one else i saw sent a red signal to the intervention team. they're going to turn off the light on the circuit and fix it right.",
+        "cap06_ex01": "contacts: brother i'm calling you when i called you yesterday and the trussiti was cut off and all your food i put in the refrigerator. that's not really a service: you're right brother i just forgave us so much for the main cable being cut off underground tonight if god willing before 8 could get the light back",
+        "cap06_ex02": "contact: i'm very worried about the gas bridges being turned off due to the fact that my kids seem to be at home: don't worry, sir, the gas major valves are closed and the alarm clock has not stopped. we are sending an emergency message five minutes later.",
+        "cap07_ex01": "this morning we turned off the light exactly i was getting the invoice on sunday at the post office and received it on thursday from the invoice brake",
+        "cap07_ex02": "around 10:00 pm the entire cart was turned off and before 7:00 pm the triggered refreshment started, and after midnight the arrival of the sonlgas team recovered it.",
+        "cap08_ex01": "brother i bought a new house and the meter is still in the old owner's name and i like to call it back in my name to avoid getting into trouble",
+        "cap08_ex02": "the home's self-assembly disrupts the AC and the climatizer combined with resources that are insufficient to increase the volume of the surrounding environment.",
+        "cap09_ex01": "help: i put you in charge of paying taxes on the system, so you can pay the first line of credit in the customer's agency: congratulations, that's cool!",
+        "cap09_ex02": "help: this boat problem is beyond solvable so i have turned the doxy address system against the distribution manager and call you.",
+        "cap10_ex01": "the customer: i'm a 6 months old homeless person, how do you manage to get into a nursing home and then tell him that my younger brother is smentine brooke's house",
+        "cap10_ex02": "help: don't be afraid to try to work twenty-four hours on it today and it'll come to your rescue and eventually say it's friday and it doesn't even go out until sunday.",
+        "cap11_ex01": "help: i'll call you before 5 pm with the technology to change the customer's name: and the next morning i'll be at the agency to pay what's left of it",
+        "cap11_ex02": "help: just send an image of the landeks in the email and then count the factorials again in 48 hours.",
+        "cap12_ex01": "help: you must go to the agency and bring your national card and old receipt and pay a 50 percent advance to get you the gas.",
+        "cap12_ex02": "help: the main disconnector damaged and no contact with the network and i was able to send out the ducklings immediately.",
+        "cap13_ex01": "brother i'm calling the trissi and the contour are dijoncti every minute",
+        "cap13_ex02": "technically, he said that the french dictionary had to be replaced because it's too old",
+        "cap15_ex01": "good morning, brother i'm calling from buffalo's emergency room at 98. i have a strong gas smell in front of the meter",
+        "cap15_ex02": "the customer: i didn't receive a receipt for the package, so i asked for help: the customer's contact details and what they brought to the agency tomorrow will be corrected.",
+        "cap16_ex01": "brother, dirley did what our neighbors did last week on the wrong meter",
+        "cap16_ex02": "hi i'm calling from the vicinity of victory and there's a cupboard too",
+        "Test1.wav": "hi, how can i help you? congratulations, brother. \"oh, my brother and sister, you haven't been in steise since yesterday. well, you can't tell us exactly when you need a panne in your socks. by the way, when it started pouring rain and winds started rolling over and didn't exist, i was skeptical about a cable or something that fell down a tree and was cut down. ok you understand, it's called a pay cut. a normal oui. yes, it is. please do not hesitate to moderate your client reference to make the claim. right, zero, zero, five, quarantaine-nine, soixante-six, soixant-quinze, quaranta-huit. it's true, i've had enough of waiting in line to write it down. all right. i found c'est omar, that's true. that's right. okay, that's it. well, we sent in our technical team. and i'm going to send you the number of claims that you have so that they come to your rescue. all right. brother, brother, i can't tell you how long have they been with you and god just loves us the way he loves us. maximum two days. oh god, those two very little days couldn't hide us a bit. ok, we will do everything we can to solve your problem as soon as possible. here she is. good. book the number of claims against you. okay, i'll get the styllo paper in a minute. i'm going to write. zero seven. ah. huit. ah. forty. ah. twenty-three. i've seen that c'est bon. right. yeah, it's true, brother. he didn't cross the bridge. right.",
+        "2026-11-27_02:39:52 to 02:40:12.mp3": "agent: hello sonelgaz customer: may god grant you peace and mercy customer: how is the gas bill up? agent: brother, i'm sorry to bother you with this, but if you don't have a problem, check the computer and see if you haven't got a problem with the system. customer: my friend, your father, your father",
+        "gas-bill-complaint.mp3": "agent: hello sonelgaz. customer: i hope you have a fantastic year to come. customer: brother, the gas bill went up so fast? agent: brother, i'm sorry you're so consumed in the system, i was wrong, and if you don't have a problem, check the computer and check if you haven't got a data source for the system. customer: my friend, your father, your father!",
+        "2026-11-26_23:20:27 to 23:20:38.mp3": "agent: the sonelgaz. customer: are they talking about this? customer: we are scared of children, my friend. customer: how much is it to you, dear, are we in america? electricity is too expensive, isn't it?",
+        "appel-3303-04.mp3": "customer: there is a gas explosion in the escalier. customer: there is a gas explosion in the escalier. customer: there is a gas explosion in the escalier."
+      },
+      "chrf_A": 36.1
+    },
+    "farid-nllb-600m": {
+      "seconds": 52.6,
+      "translations": {
+        "cap14_ex01": "La sœur de Tristeti arrive et sort toutes les demi-heures et elle a peur de nous brûler à la maison.",
+        "cap14_ex04": "تلاتة أُ تيهار تيهار تلاتة ديال لما تيهار فالمعتداد تيهار لتلاتة تيهاف تيدير",
+        "cap14_ex05": "L'agence m'a dit que le nouveau bronchon était à la clientèle en attente d'approbation.",
+        "cap14_ex07": "Combien de blafons contient le tirage quotidien des cartes d'or dans le distributeur",
+        "cap14_ex09": "Tu devrais prendre cette tasse pour le petit déjeuner et le soir pour le repas",
+        "cap01_ex01": "Bonjour mon frère, j'ai aimé couper des poils sur le facteur de gravité et le gaz m'a donné beaucoup de lumière sur ce trimestre le matin mon frère, donne-moi un poil à la référence sur le côté supérieur à droite, j'attends une minute pour prendre la feuille de papier, Sammy Gibley, le facteur qui est au dessus de la table If you're with me here it's twenty-three zero four hundred fifty-nine sixty-eight, I think I've got your estimator right here because the counter is inside and the roller couldn't get into the index correctly, bro I was at home because it didn't work or left. Bon-basage",
+        "cap01_ex02": "Salut mon frère, désolé, j'ai besoin d'une carte de crédit pour envoyer le virement envoyé hier à BaridiMob et il n'est pas encore entré dans le compte et vous avez besoin d'un virement effectué par votre compte CCP ou par carte à carte pour m'envoyer par la poste normale avec un virement CCP. Donnez-moi le bon reçu pour que je puisse entrer dans l'application et obtenir le solde sans avoir changé d'habitude, alors que le transfert passe par la poste entre 24h et 24h pour passer à BaridiMob, ce n'est pas comme prendre une carte à carte. Je suis sûr que mon frère n'a pas de problème pour dire que c'est juste qu'il attend que je lui envoie un e-mail pour me dire qu'il a droit à mon argent mais ne sois pas effrayé tant qu'il n'est pas apparu dans le système pour recevoir un message sur ton téléphone.",
+        "cap02_ex01": "Frère, il y a une très forte odeur de gaz qui sort de la caisse de conture dans le sous-sol",
+        "cap02_ex02": "J'aimerais bien savoir pourquoi le facteur de ce trimester m'a coûté un million et deux cents dollars et je dois payer un quart de cent mille dollars.",
+        "cap03_ex01": "Je suis le fils de Saleh Murad, du quartier de la Paix et de la Référence, et le facteur est de quatre-vingt-quatre zéro un vingt-trois vingt-neuf-cinq et le montant est de huit mille cinquante dinars.",
+        "cap03_ex02": "Le numéro du conteneur de gaz est ZERO SAT 3394510 et le numéro de téléphone est ZEROSAT 61, 645, 278, 80",
+        "cap03_ex03": "Une petite explosion s'est produite dans le botto de Trissiet devant le secondaire du colonel Latifie à la porte des visiteurs aujourd'hui à huit heures et demie du matin.",
+        "cap04_ex01": "The trident has been cut off at eight o'clock in the morning and all we have is the entire submarine with no light.",
+        "cap04_ex02": "J'ai préféré payer les factures de gaz en réduction car j'ai trois millions et je ne peux pas payer en un seul coup car je suis à la retraite",
+        "cap05_ex01": "Client: Salut mon frère, j'ai fait un coup de main et la maison était fermée trois mois plus tard alors que nous étions à l'étranger: vous avez besoin de mon frère pour que la maison soit fermée et que le système soit géré par des estimateurs depuis l'année dernière. Les photos du contour ont été prises sur votre téléphone et votre portail. La photo de l'agence vous donne un facteur de réparation et d'élimination si vous avez consommé le client: donnez-lui la santé et demain matin je la ramène.",
+        "cap05_ex02": "Client: Le frère du pot-de-vin, le frère de Trisette, qui était à l'entrée de la boîte de nuit, est tombé en panne et un autre observateur est tombé dans les cordes d'aide: où exactement est le frère du client: dans la couverture devant le marché, l'aide: presque personne n'a envoyé un signal rouge à l'équipe d'intervention. Ils vont couper la lumière sur le secteur et le réparer",
+        "cap06_ex01": "L'appelant: Mon frère, je viens de vous appeler hier que la tresse est cassée et que la nourriture entière est corrompue dans le réfrigérateur, ce n'est pas un service au fond de l'eau: tu as raison mon frère, Dieu ne nous a pas permis de couper trop de câbles sous terre et ce soir si Dieu le veut avant huit heures, la lumière revient.",
+        "cap06_ex02": "L'interlocuteur: Je suis très inquiet, mon frère, le gaz est en train de jaillir du thé pour voir que mes petits enfants sont à la maison d'aide: ne t'inquiète pas mon frère, je vais fermer la faucille principale du gaz et réparer tout le réservoir, nous avons envoyé l'urgence à cinq minutes de marche.",
+        "cap07_ex01": "Ce matin, nous avons coupé la lumière correctement alors que j'étais en train d'acheter le facteur du dimanche au centre et que je l'ai accepté jeudi après avoir reçu le facteur.",
+        "cap07_ex02": "At ten o'clock in the evening, the entire cart was rolled up and taken over at seven o' clock in the afternoon, and the trident began to fall and disappear, and by midnight, the ship had returned to Sonalgaz.",
+        "cap08_ex01": "Frère, j'ai acheté une nouvelle maison et le comptoir est toujours sous mon ancien nom et j'aimerais qu'on le renvoie pour ne pas avoir de problèmes",
+        "cap08_ex02": "Le régulateur de la maison est en train de démolir tout ce que nous allumons instantanément et le climatiseur ensemble alors que je ne peux pas ajouter d'avantages au contour.",
+        "cap09_ex01": "Aide: Je t'ai payé avec des frais de réduction dans le système Druk peut se débarrasser de la première fraction de l'agence client: Dieu te bénisse comme tu l'as fait",
+        "cap09_ex02": "Aide: Je ne peux pas résoudre ce problème ici parce que j'ai demandé à la direction de la distribution de te contacter.",
+        "cap10_ex01": "Client: Brother, the house has been closed for six months and no one has ever lived in it and how did the consumers get to the Trissetti and then my younger brother says he got two pools in it?",
+        "cap10_ex02": "Aide: n'ayez pas peur, mon frère Lékib Taina, qui travaille 24 heures sur 24 aujourd'hui, se tourne vers toi pour t'accrocher à l'appareil, puis le lendemain, ils ont dit que c'était vendredi et qu'il ne sortirait pas avant dimanche.",
+        "cap11_ex01": "Aide: Je pense que tu as un frère avant 17 heures, tu dois avoir un technicien pour remplacer le diagnostic du client: demain matin je dois venir à l'agence pour vérifier ce qu'il me reste.",
+        "cap11_ex02": "Aide: si vous nous envoyez une photo de Landek dans l'e-mail, nous vous ferons le compte-rendu en 48 heures.",
+        "cap12_ex01": "Aide: tu dois aller à l'agence et prendre les cartes nationales et l'ancien facteur et éliminer 50% de préavis pour que nous puissions te laisser aller au gaz",
+        "cap12_ex02": "Aide: pourvois le régulateur principal Druk et ne touches même pas le fil, j'enverrai immédiatement une bouteille de diabète",
+        "cap13_ex01": "Je suis en train d'appeler Jalla La Vac à Trieste et le conteur m'appelle tous les instants",
+        "cap13_ex02": "Le technicien a dit que tu devrais changer le déjectif français car il est trop vieux",
+        "cap15_ex01": "Bonjour mon frère, j'appelle depuis Boufarique La Références à 98514, j'ai un vent violent de gaz devant le banc le matin, j'ai envoyé l'équipe d'urgence tout de suite.",
+        "cap15_ex02": "Client: Laissez-moi vous présenter un couple d'amis pour me demander de l'aide: prenez des photos du conteneur et apportez-les à l'agence demain, je vous ferai une correction",
+        "cap16_ex01": "Alors fais-moi comme tu l'as fait pour notre voisin l'année dernière sur la galerie de contos",
+        "cap16_ex02": "Salut, j'appelle depuis le quartier de la victoire, il y a beaucoup de monde",
+        "Test1.wav": "Salut, c'est Soomil Jaaz, comment puis-je vous aider ? Tu dois te calmer, mon frère. Oh mon frère et Norma, Tracy n'était pas chez Stacey son fils hier. Don't tell us if it's true that you didn't have anything broken in the bathroom. Je ne pense pas que lorsque le froid et le vent ont commencé à souffler et que Tristan n'était pas là, j'étais coincé dans un câble ou quelque chose qui avait été coupé par un arbre. Okay, you're right, it's called as if you can't cut yourself. Normally yes. Oui, ça va. Tu n'as pas dû payer ton compte client pour traiter la réclamation. أه, زيرو, زيرو، خمسة، سبعة وتسعة، وسبعين وساد، سبعة وخمسين، وثمانية وأربعين. D'accord, j'ai attendu quelques jours pour l'écrire. واخا. J'ai trouvé Omar, c'est elle. C'est elle. OK, that's it. Ok, nous avons envoyé notre équipe technique. Je vais t'envoyer un numéro de réclamation que tu as écrit pour qu'ils viennent te le dire. واخا. Frère, je t'en prie, n'oublie pas combien ça a pris de temps, mais tu nous détestes autant que ça. maximum 2 jours. Oh mon Dieu, il y a tellement de jours qu'on ne peut pas nous cacher un peu. OK, we'll do our best to solve your problem as soon as possible. Come on, come on. واخا. J'ai écrit le numéro de la plainte que tu as. D'accord, pendant une minute je dois apporter une feuille et un stylo. Je vais écrire. Il est à sept heures. Ah. ثمانية. Ah. Quarante. Ah. Twenty-three. Je sais que c'est bon c'est ça. Oui. D'accord, mon frère. Il n'est pas très long. Oui.",
+        "2026-11-27_02:39:52 to 02:40:12.mp3": "عميل: السلام سونلغاز Client: La paix et la miséricorde de Dieu soient sur vous Client: La facture du gaz sur la route me semble-t-elle comme ça ? Agent: I'm sorry you've consumed Tressy, I'm wrong, and if it's okay, check the meter or see if you have a Tressy leak. Client: mon ami papa papa papa papa",
+        "gas-bill-complaint.mp3": "Agent: Salut Sonelgaz. Client: La paix et la miséricorde de Dieu soient sur vous. Client: Frère, la facture du carburant est-elle tombée comme ça ? Agent: Frère, tu as consommé Tressette, c'est faux pour moi, et si ça ne te dérange pas, regarde le compteur ou regarde si tu n'as pas de fuite avec Tressette. Client: Mon ami, mon père, mon père !",
+        "2026-11-26_23:20:27 to 23:20:38.mp3": "عميل: الو سونلغاز. Client: Est-ce qu'ils font ça ? Client: We've lost the truck, my friend. Client: Oui, le prix est trop cher, mon ami, on est en Amérique ? Est-ce que l'électricité coûte aussi cher que ça ?",
+        "appel-3303-04.mp3": "العميل: كاين ريح ديال غاز ف السلم. العميل: كاين ريح ديال غاز ف السلم. العميل: كاين ريح ديال غاز ف السلم."
+      },
+      "chrf_A": 12.6
+    },
+    "farid-nllb-600m-fr": {
+      "seconds": 29.9,
+      "translations": {
+        "cap14_ex01": "Le frère Tristessey arrive et sort toutes les demi-heures et nous avons peur de brûler la lampe à la maison.",
+        "cap14_ex04": "3 and run ta3 the water is clear on the meter ta3 the electricity khayef tdir short-circuit",
+        "cap14_ex05": "L'agence m'a dit que le nouveau bronchon était sous contrat en attente d'approbation.",
+        "cap14_ex07": "Il y a combien de blafon pour tirer tous les jours des cartes dorées dans le distributeur",
+        "cap14_ex09": "Tu dois prendre cette tasse pour le petit déjeuner et le soir pour le repas",
+        "cap01_ex01": "Bonjour mon frère, j'ai aimé jeter un jet d'eau sur le facteur de gravité et le gaz m'a donné beaucoup de lumière sur ce trimestre le matin mon frère, donnez-moi un jet de la références qui vient en haut à droite, attendez une minute, je vais prendre la feuille, Sammy, puis le facteur qui est en haut de la table. Si tu es avec moi ici c'est 2304,596 alors je pense que j'ai des estimations parce que le contour est à l'intérieur et que le rotor ne peut pas entrer correctement, mon frère, je suis rentré chez moi parce qu'il ne fonctionne pas et qu'il est parti. Bon-basage",
+        "cap01_ex02": "Salut mon frère, désolé, j'ai besoin d'une carte de crédit, le transfert qui m'a été envoyé hier à BaridiMob n'est pas encore entré dans le compte et vous avez besoin d'un transfert de votre compte CCP ou de votre carte de crédit pour m'envoyer à la poste normale avec un transfert CCP. Ils m'ont donné le bon reçu pour que je puisse entrer dans l'application et obtenir le solde sans avoir changé d'habitude, alors que le transfert a été effectué par courrier entre 24h et 24h pour passer à BaridiMob, ce qui n'est pas comme prendre une carte à carte. Je suis sûr que mon frère n'a pas de problème pour dire que c'est juste qu'il attend que je lui envoie un e-mail pour lui dire qu'il m'a donné son argent mais ne sois pas complètement effrayé si le système ne t'envoie pas un message sur ton téléphone.",
+        "cap02_ex01": "Frère, il y a une très forte odeur de gaz qui sort de la caisse de conture dans la plage basse",
+        "cap02_ex02": "J'aimerais bien savoir pourquoi le facteur de ce trimestre me donne un million et deux cents dollars et je dois payer un quart de cent mille dollars.",
+        "cap03_ex01": "Je suis le fils de Saleh Murad, du quartier de la Paix et de la Référence, et le facteur est de quatre-vingt-quatre-vingts-sept-trois vingt-neuf-cinq et le montant est de huit mille cinquante-cinq dinars.",
+        "cap03_ex02": "Le numéro du comptoir pour le gaz est ZERO SAT 3394510 et le numéro de téléphone est ZEROSAT 61, 645, 278, 80",
+        "cap03_ex03": "Une petite explosion s'est produite dans le botto de Trissiet à l'avant du secondaire du colonel Latifie à la porte des visiteurs aujourd'hui à huit heures et demie du matin.",
+        "cap04_ex01": "Les trois rayons ont été coupés à huit heures du matin et nous sommes simplement des rayons entiers sans lumière.",
+        "cap04_ex02": "J'ai préféré payer les factures de gaz en réduction car j'ai payé trois millions et je ne peux pas payer une seule fois parce que je suis à la retraite",
+        "cap05_ex01": "Client: Salut mon frère, j'ai eu le coup de foudre et la maison était fermée pendant trois mois lorsque nous étions à l'étranger: vous avez besoin de mon frère pour que la maison soit fermée et que le système soit géré par des gestionnaires d'estimation depuis l'année dernière. Les photos du contreur ont été prises sur votre téléphone et votre portail. La photographie de l'agence vous donne un facteur réactif et un effet secondaire si vous avez consommé correctement le client: vous donnez la santé et demain matin je la ramène.",
+        "cap05_ex02": "Client: Le frère du pot-de-vin, le frère de Trisette, qui était à l'entrée de l'appareil, s'est effondré et un autre observateur dans les cordes a aidé: où exactement est le frère du client: dans la couverture devant le marché, l'aide: presque personne n'a envoyé un signal rouge à l'équipe d'intervention. Ils vont couper la lumière sur le secteur et le réparer",
+        "cap06_ex01": "L'appelant: Mon frère, je viens de vous appeler hier que la tresse est cassée et que la nourriture entière est corrompue dans la réfrigération, ce n'est pas un service au fond de l'eau: tu as raison mon frère, Dieu ne nous a pas permis de couper trop de câbles sous terre et ce soir, si Dieu le veut avant huit heures, la lumière revient.",
+        "cap06_ex02": "L'interlocuteur: Je suis très inquiet, mon frère, le gaz est en train de jaillir du thé pour voir que mes petits enfants sont à la maison d'aide: ne t'inquiète pas mon frère, je vais fermer la faucille principale du gaz et réparer le réservoir complet, nous avons envoyé l'urgence à cinq minutes de marche arrière.",
+        "cap07_ex01": "Ce matin, nous avons coupé la lumière correctement alors que j'étais en train de terminer le rendez-vous du dimanche au centre et que je l'ai accepté jeudi après la visite du rendez-vous.",
+        "cap07_ex02": "À dix heures du soir, la voiture a été remplie et reçue à sept heures du soir quand les trente-six ont commencé à tomber et à diminuer, et à minuit, ils sont rentrés dans la voiture et ont récupéré Sonlegas.",
+        "cap08_ex01": "Frère, j'ai acheté une nouvelle maison et le comptoir est toujours au nom de mon ancien propriétaire et j'aimerais qu'on le renvoie pour ne pas avoir de problèmes",
+        "cap08_ex02": "Le régulateur de la maison est en train de faire tomber tout ce que nous allumons instantanément et le climatiseur ensemble, alors je ne peux pas ajouter de poison à l'appareil.",
+        "cap09_ex01": "Aide: Je t'ai payé avec des frais de réduction dans le système Druk peut se débarrasser de la première fraction de l'agence client: Dieu te bénisse comme tu l'as fait",
+        "cap09_ex02": "Aide: Je ne peux pas résoudre ce problème ici parce que j'ai demandé à la direction de la distribution de te contacter.",
+        "cap10_ex01": "Client: Frère, la maison est fermée depuis six mois, personne n'y a habité et comment les consommateurs de Trieste m'ont-ils trouvé, puis mon petit frère dit qu'il y avait une centaine de piscines dans la maison ?",
+        "cap10_ex02": "Aide: n'ayez pas peur, mon frère, il travaille 24 heures sur 24 et aujourd'hui il se tourne vers vous pour vous faire des friandises, puis ensuite ils ont dit que c'était vendredi et qu'il ne sortirait pas avant dimanche.",
+        "cap11_ex01": "Aide: Je pense que tu as un frère avant 17 heures, tu dois avoir un technicien pour remplacer ton diagnostic client: demain matin je dois venir à l'agence pour vérifier ce qu'il me reste.",
+        "cap11_ex02": "Aide: si vous nous envoyez une photo de Landek dans l'e-mail, nous vous ferons le calcul de votre facture en 48 heures.",
+        "cap12_ex01": "Aide: Tu dois aller à l'agence et prendre les cartes nationales et les vieux factures et éliminer 50% de préavis pour te laisser aller au gaz",
+        "cap12_ex02": "Aide: éteignez le régulateur principal et ne touchez pas à la soie alors je vais envoyer une bouteille de diabète immédiatement",
+        "cap13_ex01": "Je vais appeler Jalla La Vac à Trieste et le conteur m'appelle toutes les minutes",
+        "cap13_ex02": "Le technicien a dit que tu devrais changer le déjectif français car il est trop vieux",
+        "cap15_ex01": "Bonjour mon frère, j'appelle depuis Boufarique La Références à 98514, j'ai un vent violent de gaz devant le banc le matin, j'ai immédiatement envoyé l'équipe d'urgence.",
+        "cap15_ex02": "Client: Donne-moi un coup de panier de trois personnes pour me demander de l'aide: apporte des photos du conteneur à l'agence demain et je te ferai une correction",
+        "cap16_ex01": "Alors fais-moi comme tu l'as fait pour notre voisin l'année dernière sur la galerie de contes",
+        "cap16_ex02": "Salut, j'appelle depuis le quartier de la victoire, il y a beaucoup de monde",
+        "Test1.wav": "Salut, c'est Sumeel Jaaz, comment puis-je vous aider ? Tu dois te calmer, mon frère. Mon frère et Norma, elle n'était pas à Stézy-sur-le-champ hier. Ne nous dites pas si c'est exact que vous n'avez rien cassé dans la baignoire. Je n'ai pas pensé que lorsque le froid et le vent ont commencé à souffler et que Tracy n'était pas là, j'étais coincé dans un câble ou quelque chose qui avait été coupé par un arbre. D'accord, tu as raison, c'est comme si tu ne pouvais pas t'en passer. Normalement oui. Oui, ça va. Ne nous demandez pas de payer votre client pour traiter la réclamation. Oui, zéro, zéro , cinq, quatre-vingt-neuf, soixante-seize, soixanta-cinq, quarante-huit. D'accord, j'ai attendu quelques jours pour écrire. Ok. J'ai trouvé Omar, c'est elle. C'est elle. D'accord, c'est ça. D'accord, nous avons envoyé notre équipe technique. Je vais t'envoyer un numéro de réclamation que tu as écrit pour qu'ils viennent te le dire. Ok. Je t'explique qu'il n'y a pas longtemps, mais il nous déteste autant qu'il nous déteste. Au maximum deux jours. Oh mon Dieu, il y a tellement de jours qu'on ne peut pas nous cacher un peu. D'accord, nous ferons de notre mieux pour résoudre votre problème aussi vite que possible. Allez-y. Va bien. J'ai écrit le numéro de votre plainte. D'accord, pendant une minute, je vais chercher une feuille et un stylo. Je vais écrire. Il est à sept heures. Oui. huit. Oui. Quarante. Oui. Trente-trois. Je sais que c'est bon c'est ça. Oui. D'accord, frère. Il n'est pas très long. Oui.",
+        "2026-11-27_02:39:52 to 02:40:12.mp3": "Agent: Salut Sonelgaz Client: Que la paix et la miséricorde de Dieu soient sur vous Client: La facture de gaz sur la route me semble-t-elle comme ça ? Agent: J'ai fait une plainte contre Tracy, c'est faux, et si ça ne te dérange pas, regarde le compteur ou si tu n'as pas de fuite à Tracy. Client: mon ami papa papa papa papa",
+        "gas-bill-complaint.mp3": "Agent: Salut Sonelgaz. Client: Que la paix et la miséricorde de Dieu soient sur vous. Client: Frère, la facture de gaz sur laquelle tu es tombée, c'est comme ça ? Agent: Frère, si tu as eu trop de chance, c'est faux pour moi, et si tu n'as pas de problème, regarde le compteur ou regarde si tu as une fuite de chance. Client: Mon ami, mon père, mon père !",
+        "2026-11-26_23:20:27 to 23:20:38.mp3": "L'agent: le Sonelgaz. Client: Est-ce qu'ils font ça ? Client: Nous avons caché la voiture, mon ami. Client: Oui, le prix est trop cher, mon ami, nous sommes en Amérique ? L'électricité coûte aussi cher que ça ?",
+        "appel-3303-04.mp3": "Client: Il y a une odeur de gaz dans l'escalier. Client: Il y a une odeur de gaz dans l'escalier. Client: Il y a une odeur de gaz dans l'escalier."
+      },
+      "chrf_A": 20.8
+    }
+  }
+}

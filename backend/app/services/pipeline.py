@@ -1,4 +1,4 @@
-"""Call processing: storage â†’ STT â†’ Gemini analysis â†’ DB, one worker per call."""
+"""Call processing: storage -> STT -> Gemma analysis -> DB, one worker per call."""
 
 import logging
 import re
@@ -75,18 +75,22 @@ def process_call(call_id: str) -> None:
     db.table("calls").update(transcription).eq("id", call_id).execute()
 
     timing = {str(i): seg.get("timing", "estimated") for i, seg in enumerate(segments)}
+    provenance = {"segment_timing": timing}
+    if stt.get("translation_status"):
+        provenance["asr_translation"] = {"status": stt["translation_status"],
+                                         "language": stt.get("translation_language")}
+    if prior_review:
+        provenance["review"] = prior_review
     try:
-        a = (analyzer.analyze_call(segments, company, preset, policy=policy) if preset.task("analysis").enabled is not False else {})
+        a = (analyzer.analyze_call(segments, company, preset, native_asr=stt.get("native_asr", False), policy=policy) if preset.task("analysis").enabled is not False else {})
     except analyzer.AnalysisError as e:
-        _save_segments(call_id, segments, [])
-        db.table("calls").update({"analysis": {"segment_timing": timing, "review": prior_review}}).eq("id", call_id).execute()
+        _save_segments(call_id, segments, [], policy)
+        db.table("calls").update({"analysis": provenance}).eq("id", call_id).execute()
         return fail(f"Transcribed, but analysis failed: {e}")
 
     seg_meta = a.pop("segments", []) or []
     transcript = stt["text"]
-    a["segment_timing"] = timing
-    if prior_review:
-        a["review"] = prior_review
+    a.update(provenance)
     if seg_meta:
         corrected_segments, changed = _apply_asr_corrections(segments, seg_meta)
         if changed:
@@ -100,7 +104,7 @@ def process_call(call_id: str) -> None:
     a["findings"] = review.validate_findings(a.get("findings"), segments,
                                                (*review.FINDINGS, *(a.get("finding_labels") or {})))
     analysis_policy.mask_generated(a, policy)
-    _save_segments(call_id, segments, seg_meta)
+    _save_segments(call_id, segments, seg_meta, policy)
     db.table("calls").update(
         {
             "status": "done",
@@ -119,7 +123,7 @@ def process_call(call_id: str) -> None:
             "action_items": a.get("action_items") or [],
             "agent_score": _int(a.get("agent_score")),
             "analysis": a,
-            "analysis_model": model_gateway.model_name("analysis", preset.task("analysis")) if preset.task("analysis").enabled is not False else None,
+            "analysis_model": a.get("analysis_model_used"),
             "processing_ms": int((time.monotonic() - started) * 1000),
             "processed_at": now_iso(),
         }
@@ -162,7 +166,7 @@ def _apply_asr_corrections(segments: list[dict], meta: list[dict]) -> tuple[list
     return corrected, changed
 
 
-def _save_segments(call_id: str, segments: list[dict], meta: list[dict]) -> None:
+def _save_segments(call_id: str, segments: list[dict], meta: list[dict], policy: analysis_policy.Policy) -> None:
     by_idx = {m.get("idx"): m for m in meta if isinstance(m, dict)}
     rows = []
     for i, seg in enumerate(segments):
@@ -177,9 +181,10 @@ def _save_segments(call_id: str, segments: list[dict], meta: list[dict]) -> None
                 "text": seg["text"],
                 "language": m.get("language"),
                 "sentiment": m.get("sentiment"),
-                "translation_en": m.get("translation_en"),
+                "translation_en": m.get("translation_en", seg.get("translation_en")),
             }
         )
+    analysis_policy.mask_generated({"segments": rows}, policy)
     db = get_db()
     db.table("segments").delete().eq("call_id", call_id).execute()
     if rows:

@@ -26,6 +26,9 @@ MODELS = {
     "algerian-nllb-1.3b": ("zakaCH/Algerian-Darija-Translator", "arb_Arab"),
     "nllb-1.3b-base-ary": ("facebook/nllb-200-distilled-1.3B", "ary_Arab"),
     "moroccan-nllb-600m": ("ychafiqui/darija-to-english-2", "ary_Arab"),
+    "farid-nllb-600m": ("Farid59/nllb-darija-fr_eng", "ary_Arab"),
+    # Same model, French target: does going to French keep Arabized-French loanwords intact?
+    "farid-nllb-600m-fr": ("Farid59/nllb-darija-fr_eng", "ary_Arab", "fra_Latn"),
 }
 
 SEGMENT_SPLIT = re.compile(r"(?<=[.!?؟])\s+|\s*<sepa>\s*|\n+|\s+(?=(?:Agent|Customer|Caller)\s*:)")
@@ -92,11 +95,11 @@ def load_inputs(eval_path: Path, calls_path: Path | None) -> list[dict]:
 
 
 def run_model(name: str, items: list[dict], device: str) -> dict:
-    repo, src = MODELS[name]
+    repo, src, *tgt = MODELS[name]
     tok = AutoTokenizer.from_pretrained(repo, src_lang=src)
     dtype = torch.float16 if device == "cuda" else torch.float32
     model = AutoModelForSeq2SeqLM.from_pretrained(repo, dtype=dtype).to(device).eval()
-    eng = tok.convert_tokens_to_ids("eng_Latn")
+    eng = tok.convert_tokens_to_ids(tgt[0] if tgt else "eng_Latn")
     started = time.perf_counter()
     out = {}
     for it in items:

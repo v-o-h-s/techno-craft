@@ -89,7 +89,7 @@ const fr: Dictionary = {
     errDecode: "Impossible de le lire comme audio.",
   },
   call: {
-    asrCorrected: "Corrigé avec Gemini",
+    asrCorrected: "Corrigé avec Gemma",
     originalAsr: "Voir la transcription brute",
     intent: "Intention",
     uploaded: "importé {ago}",
@@ -265,7 +265,7 @@ const fr: Dictionary = {
     steps: [
       ["Import et validation", "Format, taille, fichier vide et lisibilité sont vérifiés pour chaque fichier ; les rejets sont signalés avec un motif, les autres fichiers continuent."],
       ["Reconnaissance vocale", "L'audio brut est envoyé tel quel au moteur ASR. Sortie : segments horodatés et attribués à chaque locuteur, dans l'écriture d'origine (arabe pour le darija, latine pour le français)."],
-      ["Analyse de la conversation", "Gemini lit la transcription complète et renvoie un JSON structuré : sentiment, motif, urgence, issue, émotions, risques, entités, score de l'agent et traduction anglaise ligne par ligne."],
+      ["Analyse de la conversation", "Gemma lit la transcription complète et renvoie un JSON structuré : sentiment, motif, urgence, issue, émotions, risques, entités, score de l'agent et traduction anglaise ligne par ligne."],
       ["Stockage et analyses", "Audio dans un bucket Supabase privé, résultats dans Postgres ; le tableau de bord agrège par motif, langue et période."],
     ],
     whyItems: [
@@ -607,6 +607,11 @@ const fr: Dictionary = {
     missing: "Informations manquantes ou contradictoires",
   },
   presentation: {
+    asrTranslate: "Traduction locale en anglais",
+    asrTranslateHint: "Désactivez-la pour accélérer la transcription brute. Activez le préréglage pour appliquer le changement.",
+    translatorReady: "Traducteur prêt sur {device}",
+    translatorUnavailable: "Traducteur local indisponible",
+    analysisChoices: "Modèles d’analyse",
     title: "Réglages de présentation",
     active: "Préréglage actif · {name}",
     provider: "Fournisseur",

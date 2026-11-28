@@ -3,10 +3,17 @@ services:
     build: .
     environment:
       ASR_MODEL_DIR: /models/asr
+      ASR_TRANSLATOR_DIR: /models/translator
+      ASR_TRANSLATOR_DEVICE: ${ASR_TRANSLATOR_DEVICE:-cpu}
+      ASR_TRANSLATOR_ENABLED: ${ASR_TRANSLATOR_ENABLED:-true}
+      ASR_TRANSLATOR_BATCH: ${ASR_TRANSLATOR_BATCH:-4}
+      ASR_TRANSLATOR_BEAMS: ${ASR_TRANSLATOR_BEAMS:-1}
+      ASR_CPU_THREADS: ${ASR_CPU_THREADS:-4}
       ASR_MAX_UPLOAD_MB: ${ASR_MAX_UPLOAD_MB:-50}
       ASR_MAX_SECONDS: ${ASR_MAX_SECONDS:-600}
     volumes:
       - ./model:/models/asr:ro
+      - ./translator/model:/models/translator:ro
     ports:
       - "127.0.0.1:9000:9000"
     healthcheck:

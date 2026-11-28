@@ -3,16 +3,19 @@ from dataclasses import dataclass
 from pathlib import Path
 from threading import Lock
 from typing import Literal
+from urllib.parse import urlsplit
 import json
+import logging
 import os
 
 import httpx
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.config import get_settings
 
 TASKS = ("analysis", "cleanup", "translation", "assistant")
 lock = Lock()
+log = logging.getLogger(__name__)
 
 
 class Task(BaseModel):
@@ -31,16 +34,23 @@ class Preset(BaseModel):
     name: str = Field("Default", max_length=80)
     default: Task = Field(default_factory=Task)
     tasks: dict[Literal["analysis", "cleanup", "translation", "assistant"], Task] = Field(default_factory=dict)
-    asr_engine: Literal["configured", "http", "mock", "openrouter"] = "configured"
+    asr_engine: Literal["configured", "http", "mock"] = "configured"
     checkpoint: str = Field("", max_length=80)
     language: str = Field("ar", pattern=r"^[a-z]{2,3}$")
     punctuation: bool = True
+    asr_translate: bool = True
     channel_roles: Literal["none", "agent_left", "caller_left"] = "none"
     chunk_seconds: int = Field(0, ge=0, le=30)
     lead_in: float = Field(0.4, ge=0, le=5)
     priority_instructions: str = Field("", max_length=3000)
     category_instructions: str = Field("", max_length=3000)
     require_evidence: bool = True
+
+    @field_validator("asr_engine", mode="before")
+    @classmethod
+    def _known_engine(cls, value):
+        # Presets saved before an engine was removed fall back to the server default.
+        return value if value in ("configured", "http", "mock") else "configured"
 
     def task(self, name: str) -> Task:
         values = self.default.model_dump(exclude_defaults=True)
@@ -93,7 +103,9 @@ def change(company_id: str, action: str, preset: Preset | None) -> dict:
 
 
 class ModelError(Exception):
-    pass
+    def __init__(self, message: str, *, retryable: bool = False):
+        super().__init__(message)
+        self.retryable = retryable
 
 
 @dataclass(frozen=True)
@@ -108,13 +120,19 @@ class ChatTransport:
         try:
             response = httpx.post(f"{self.base.rstrip('/')}/chat/completions", headers=headers, json=payload, timeout=timeout)
             response.raise_for_status()
-            message = response.json()["choices"][0]["message"]
+            body = response.json()
+            message = body["choices"][0]["message"]
             if not isinstance(message, dict) or not (message.get("content") or message.get("tool_calls")):
                 raise ValueError("Empty message")
-            return message
+            provider = "openrouter" if urlsplit(self.base).hostname == "openrouter.ai" else None
+            return {**message, "_spectral_model": body.get("model") or payload["model"], "_spectral_provider": provider}
         except httpx.HTTPStatusError as exc:
-            raise ModelError(f"Model endpoint returned HTTP {exc.response.status_code}.") from exc
-        except (httpx.RequestError, ValueError, KeyError, IndexError, TypeError) as exc:
+            status = exc.response.status_code
+            raise ModelError(f"Model endpoint returned HTTP {status}.",
+                             retryable=status in (402, 408, 429) or status >= 500) from exc
+        except httpx.RequestError as exc:
+            raise ModelError(f"Model endpoint failed ({type(exc).__name__}).", retryable=True) from exc
+        except (ValueError, KeyError, IndexError, TypeError) as exc:
             raise ModelError(f"Model endpoint failed ({type(exc).__name__}).") from exc
 
 
@@ -160,8 +178,21 @@ def complete(name: str, task: Task, messages: list[dict], *, tools=None, json_ou
         payload["tools"] = tools
     if task.output_limit:
         payload["max_tokens"] = task.output_limit
-    if json_output and "generativelanguage.googleapis.com/" in transport.base:
+    settings = get_settings()
+    host = urlsplit(transport.base).hostname
+    if json_output and host in ("generativelanguage.googleapis.com", "openrouter.ai"):
         payload["response_format"] = {"type": "json_object"}
-        payload["reasoning_effort"] = "minimal" if model == "gemini-3.1-flash-lite" else "low"
-    return transport.call(payload, task.timeout or get_settings().llm_timeout_s)
 
+    timeout = task.timeout or settings.llm_timeout_s
+    try:
+        return transport.call(payload, timeout)
+    except ModelError as primary:
+        if (not primary.retryable or task.provider == "local" or task.endpoint
+                or not settings.fallback_llm_base_url or not settings.fallback_llm_model):
+            raise
+        log.warning("Primary model endpoint unavailable for %s (%s); retrying the fallback endpoint.", name, primary)
+        fallback = ChatTransport(settings.fallback_llm_base_url, settings.fallback_llm_api_key)
+        try:
+            return fallback.call({**payload, "model": settings.fallback_llm_model}, timeout)
+        except ModelError as secondary:
+            raise ModelError(f"Primary: {primary} Fallback: {secondary}") from secondary

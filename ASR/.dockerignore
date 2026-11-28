@@ -2,3 +2,6 @@
 !requirements.txt
 !asr_service/
 !asr_service/*.py
+
+!translator/
+!translator/translate.py

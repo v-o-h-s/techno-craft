@@ -52,12 +52,15 @@ def call_resource(call: dict, company: dict | None) -> dict:
 
 
 def transcript_resource(call: dict, segments: list[dict]) -> dict:
+    translation = " ".join(s["translation_en"] for s in segments if s.get("translation_en"))
     return {
         "object": "transcript",
         "call_id": call["id"],
         "external_id": call.get("external_id"),
         "language": call.get("dominant_language"),
         "text": "\n".join(f"{s['speaker']}: {s['text']}" for s in segments),
+        "translation": translation or None,
+        "translation_language": "en" if translation else None,
         "segments": [
             {
                 "index": s["idx"],

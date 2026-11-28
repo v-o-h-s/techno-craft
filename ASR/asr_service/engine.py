@@ -30,8 +30,23 @@ def model_path(source: Path):
         yield staged
 
 
+class CudaWeights:
+    """Keep the original CPU tensors available without copying GPU weights back."""
+
+    def __init__(self, model):
+        self.model = model
+        self.cpu_weights = model.state_dict()
+
+    def load(self):
+        self.model.to("cuda")
+
+    def offload(self):
+        self.model.load_state_dict(self.cpu_weights, assign=True)
+        self.model.to("cpu")
+
+
 class Transcriber:
-    def __init__(self, checkpoint: Path, requested_device: str):
+    def __init__(self, checkpoint: Path, requested_device: str, stage_on_cpu: bool = False):
         import torch
         from transformers import CohereAsrForConditionalGeneration, CohereAsrProcessor
 
@@ -47,15 +62,19 @@ class Transcriber:
         self.dtype = torch.bfloat16
         if self.device == "cuda":
             self.dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+        staged = stage_on_cpu and self.device == "cuda"
         with model_path(checkpoint.resolve()) as path:
             self.processor = CohereAsrProcessor.from_pretrained(path, local_files_only=True)
             self.model, loading = CohereAsrForConditionalGeneration.from_pretrained(
-                path, local_files_only=True, dtype=self.dtype, device_map=self.device,
+                path, local_files_only=True, dtype=self.dtype, device_map="cpu" if staged else self.device,
                 output_loading_info=True,
             )
         if loading.get("missing_keys") or loading.get("mismatched_keys"):
             raise RuntimeError(f"Checkpoint weights do not match the model: {loading}")
         self.model.eval()
+        self.cuda_weights = CudaWeights(self.model) if staged else None
+        if self.cuda_weights:
+            self.cuda_weights.load()
 
     def warm_up(self, sampling_rate: int) -> None:
         samples = self.torch.zeros(sampling_rate, dtype=self.torch.float32).numpy()

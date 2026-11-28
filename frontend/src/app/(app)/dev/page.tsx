@@ -8,6 +8,11 @@ import { PageHeader } from "@/components/spectral/bits"
 import { useI18n } from "@/i18n/provider"
 import { fetcher, postJson, type CallRow } from "@/lib/api"
 
+const analysisModels = [
+  { id: "google/gemma-4-31b-it", label: "Gemma 4 31B", endpoint: "openrouter", service: "OpenRouter" },
+  { id: "google/gemma-4-26b-a4b-it", label: "Gemma 4 26B A4B", endpoint: "openrouter", service: "OpenRouter" },
+] as const
+
 const tasks = ["analysis", "cleanup", "translation", "assistant"] as const
 type TaskName = typeof tasks[number]
 type Task = {
@@ -29,6 +34,7 @@ type Preset = {
   checkpoint: string
   language: string
   punctuation: boolean
+  asr_translate?: boolean
   channel_roles?: string
   chunk_seconds: number
   lead_in: number
@@ -42,7 +48,7 @@ type State = {
   saved: Record<string, Preset>
   effective: Record<TaskName, Task>
   local_configured: boolean
-  asr: { ready?: boolean; device?: string } | null
+  asr: { ready?: boolean; device?: string; translation?: { enabled: boolean; ready: boolean; device?: string | null } } | null
   checkpoints: string[]
   hosted_profiles: string[]
 }
@@ -62,9 +68,26 @@ function Choice({ label, value, options, change }: { label: string; value: strin
   </label>
 }
 
-function TaskFields({ task, update, assistant, profiles }: { profiles: string[]; task: Task; update: (task: Task) => void; assistant: boolean }) {
+function TaskFields({ task, update, assistant, profiles, analysis }: { profiles: string[]; task: Task; update: (task: Task) => void; assistant: boolean; analysis: boolean }) {
   const { t } = useI18n()
+  const availableModels = analysisModels.filter((entry) => profiles.includes(entry.endpoint))
   return <div className="grid gap-3 sm:grid-cols-2">
+    {analysis && availableModels.length > 0 && (
+      <fieldset className="space-y-2 sm:col-span-2">
+        <legend className="text-sm font-medium">{t("presentation.analysisChoices")}</legend>
+        <div className="flex flex-wrap gap-2">
+          {availableModels.map(({ id, label, endpoint, service }) => {
+            const selected = task.endpoint === endpoint && task.model === id
+            return (
+              <button key={id} type="button" aria-pressed={selected} className={button + (selected ? " bg-foreground text-background hover:bg-foreground/85" : "")}
+                onClick={() => update({ ...task, provider: "hosted", endpoint, model: id })}>
+                {label} · {service}
+              </button>
+            )
+          })}
+        </div>
+      </fieldset>
+    )}
     <Choice label={t("presentation.provider")} value={task.provider ?? "inherit"} options={[["inherit", t("presentation.inherit")], ["hosted", t("presentation.hosted")], ["local", t("presentation.local")]]}
       change={(provider) => update({ ...task, provider: provider as Task["provider"] })} />
     {task.provider !== "local" && <Choice label={t("presentation.profile")} value={task.endpoint ?? ""}
@@ -150,7 +173,7 @@ function Controls({ state, refresh }: { state: State; refresh: () => Promise<unk
         <section className={card}>
           <h2 className="font-medium">{t("presentation.tasks")}</h2>
           <Choice label={t("presentation.configure")} value={section} options={[["default", t("presentation.default")], ...taskOptions]} change={(value) => setSection(value as typeof section)} />
-          <TaskFields profiles={state.hosted_profiles} task={section === "default" ? draft.default : draft.tasks[section] ?? {}} assistant={section === "assistant" || section === "default"}
+          <TaskFields analysis={section === "analysis"} profiles={state.hosted_profiles} task={section === "default" ? draft.default : draft.tasks[section] ?? {}} assistant={section === "assistant" || section === "default"}
             update={(task) => section === "default" ? edit({ default: task }) : edit({ tasks: { ...draft.tasks, [section]: task } })} />
           <p className="text-muted-foreground text-xs">{t(state.local_configured ? "presentation.localConfigured" : "presentation.localMissing")}</p>
           <details className="text-sm">
@@ -162,13 +185,19 @@ function Controls({ state, refresh }: { state: State; refresh: () => Promise<unk
           <h2 className="font-medium">{t("presentation.asrReview")}</h2>
           <p className="text-muted-foreground text-xs">{state.asr?.ready ? t("presentation.asrReady", { device: state.asr.device ?? "—" }) : t("presentation.asrNotReady")}</p>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Choice label={t("presentation.asrEngine")} value={draft.asr_engine} options={[["configured", t("presentation.serverDefault")], ["http", t("presentation.localHttp")], ["mock", t("presentation.mock")], ["openrouter", "OpenRouter"]]} change={(asr_engine) => edit({ asr_engine })} />
+            <Choice label={t("presentation.asrEngine")} value={draft.asr_engine} options={[["configured", t("presentation.serverDefault")], ["http", t("presentation.localHttp")], ["mock", t("presentation.mock")]]} change={(asr_engine) => edit({ asr_engine })} />
             <Choice label={t("presentation.checkpoint")} value={draft.checkpoint} options={[["", t("presentation.serverDefault")], ...(state.checkpoints ?? [])]} change={(checkpoint) => edit({ checkpoint })} />
             <Choice label={t("presentation.hint")} value={draft.language} options={["ar", "de", "el", "en", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "vi", "zh"]} change={(language) => edit({ language })} />
             <Choice label={t("presentation.stereo")} value={draft.channel_roles ?? "none"} options={[["none", t("presentation.unassigned")], ["agent_left", t("presentation.agentLeft")], ["caller_left", t("presentation.callerLeft")]]} change={(channel_roles) => edit({ channel_roles })} />
             <Choice label={t("presentation.timing")} value={String(draft.chunk_seconds)} options={[["0", t("presentation.whole")], ...[4, 6, 8, 12, 16, 20, 25, 30].map((value): [string, string] => [String(value), t("presentation.chunks", { n: value })])]} change={(value) => edit({ chunk_seconds: Number(value) })} />
             <label className="space-y-1 text-sm">{t("presentation.leadIn")}<input type="number" min="0" max="5" step="0.1" className={field} value={draft.lead_in} onChange={(event) => edit({ lead_in: Number(event.target.value) })} /></label>
             <div className="space-y-2">
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.asr_translate ?? true}
+                onChange={(event) => edit({ asr_translate: event.target.checked })} /> {t("presentation.asrTranslate")}</label>
+              <p className="text-muted-foreground text-xs">{t("presentation.asrTranslateHint")}</p>
+              {(draft.asr_translate ?? true) && state.asr?.translation && <p className="text-muted-foreground text-xs">
+                {state.asr.translation.ready ? t("presentation.translatorReady", { device: state.asr.translation.device ?? "—" }) : t("presentation.translatorUnavailable")}
+              </p>}
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.punctuation} onChange={(event) => edit({ punctuation: event.target.checked })} /> {t("presentation.punctuation")}</label>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.require_evidence} onChange={(event) => edit({ require_evidence: event.target.checked })} /> {t("presentation.evidence")}</label>
             </div>

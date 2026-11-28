@@ -35,5 +35,4 @@ async def limit_body_size(request: Request, call_next):
 @app.get("/api/health")
 def health():
     s = get_settings()
-    stt_model = s.openrouter_stt_model if s.stt_provider == "openrouter" else None
-    return {"ok": True, "stt_provider": s.stt_provider, "stt_model": stt_model, "llm_model": s.llm_model}
+    return {"ok": True, "stt_provider": s.stt_provider, "llm_model": s.llm_model}

@@ -29,8 +29,8 @@ class Trial(BaseModel):
 
 @router.get("")
 def read(user: dict = CurrentOwner):
-    workspace = company.get_company(user["company_id"])
-    active = model_gateway.active(workspace)
+    state = model_gateway.state(user["company_id"])
+    active = model_gateway.Preset.model_validate(state["active"])
     settings = get_settings()
     health = None
     if settings.stt_provider == "http":
@@ -41,7 +41,8 @@ def read(user: dict = CurrentOwner):
         except (httpx.HTTPError, ValueError):
             health = {"ready": False}
     return {
-        **model_gateway.state(user["company_id"]),
+        **state,
+        "active": active.model_dump(),
         "effective": {name: {**active.task(name).model_dump(),
                              "model": model_gateway.model_name(name, active.task(name))}
                       for name in model_gateway.TASKS},
@@ -66,17 +67,21 @@ def compare(body: Trial, user: dict = CurrentOwner):
     rows = review.reviewed_segments(call, _segments(body.call_id))
     if not rows:
         raise HTTPException(422, "Choose a recording with a transcript.")
-    segments = [{"speaker": row["speaker"], "text": row["text"]} for row in rows]
+    segments = rows
     workspace = company.get_company(user["company_id"])
 
     def run(preset):
         started = monotonic()
         task = preset.task(body.task)
+        used_model = model_gateway.model_name(body.task, task)
+        used_provider = "local" if task.provider == "local" else task.endpoint or "hosted"
         try:
             if task.enabled is False:
                 raise model_gateway.ModelError("This task is disabled in the preset.")
             if body.task == "analysis":
                 result = analyzer.analyze_call(segments, workspace, preset, isolated=True)
+                used_model = result.get("analysis_model_used") or used_model
+                used_provider = result.get("analysis_provider_used") or used_provider
                 output = {key: result.get(key) for key in ("summary", "findings", "finding_labels", "classifications", "purpose", "localized")}
             elif body.task == "assistant":
                 record = assistant.call_record(call, "C1")
@@ -89,7 +94,7 @@ def compare(body: Trial, user: dict = CurrentOwner):
             error = None
         except (analyzer.AnalysisError, model_gateway.ModelError) as exc:
             output, error = None, str(exc)
-        return {"name": preset.name, "model": model_gateway.model_name(body.task, task), "provider": "local" if task.provider == "local" else task.endpoint or "hosted",
+        return {"name": preset.name, "model": used_model, "provider": used_provider,
                 "instructions": task.instructions, "seconds": round(monotonic() - started, 2), "output": output, "error": error}
 
     with ThreadPoolExecutor(max_workers=2) as pool:

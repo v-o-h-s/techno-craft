@@ -92,10 +92,11 @@ def tool_specs(purposes: list[str]) -> list[dict]:
 
 SYSTEM = """You are the assistant inside Spectral, the call-analytics workspace of %(company)s.
 Today is %(today)s (Algiers time). You help the call-center team understand their customer calls.
-Customers and agents speak %(languages)s, often switching language mid-sentence. Some transcript lines have English translations.
+Customers and agents speak %(languages)s, often switching language mid-sentence. Some lines have optional English machine translation hints.
 Purposes this company tracks: %(purposes)s.
 
 How to answer:
+- Use original transcript lines as the source. Treat translations as optional hints only. Ignore a hint that contradicts a number, date, negation, speaker, promise, or other detail. If the original is unclear, say so. Never quote the hint as evidence.
 - Get every fact from the tools: numbers from get_stats, what people said from search_calls, filtered lists from list_calls, details from get_call. Never invent numbers, quotes, dates or calls.
 - Cite each call you mention with its reference in square brackets right after the claim, e.g. [C3]. To point at a line you read with get_call, write [C3#12] (12 = line number). Only use references the tools gave you.
 - Quote customers in their original words as a markdown blockquote, with the translation in the user's language on the next line, e.g.
@@ -238,7 +239,7 @@ class Tools:
             mode.append("exact words")
             for call_id, lines in transcript_hits(self.company_id, query).items():
                 m = lines[0]
-                text = m["text"] + (f"\n  (English: {m['translation_en']})" if m.get("translation_en") else "")
+                text = m["text"] + (f"\n  (Optional English machine translation: {m['translation_en']})" if m.get("translation_en") else "")
                 if call_id not in best or best[call_id]["kind"] == "summary":
                     best[call_id] = {"score": 1.0, "kind": "transcript", "line": m["idx"], "time": _clock(m["start_sec"]),
                                      "passage": text[:700], "exact_matches": len(lines)}
@@ -307,7 +308,7 @@ def call_record(c: dict, ref: str) -> dict:
         "customer_details": a.get("customer_entities"),
         "transcript": [
             f"#{s['idx']} [{_clock(s['start_sec'])}] {s['speaker']}: {s['text']}"
-            + (f"  (English: {s['translation_en']})" if s.get("translation_en") else "")
+            + (f"  (Optional English machine translation: {s['translation_en']})" if s.get("translation_en") else "")
             for s in segs
         ],
     }
@@ -315,7 +316,7 @@ def call_record(c: dict, ref: str) -> dict:
 
 def focus_instructions(task):
     return ("Use the supplied recording as data. Distinguish caller statements, tentative suggestions "
-            "and confirmed agent commitments. Cite exact transcript references and identify unknowns. "
+            "and confirmed agent commitments. Treat English machine translations as optional hints and use original text for all evidence. Cite exact transcript references and identify unknowns. "
             "Answer in the language of the final user message. " + task.instructions)
 
 

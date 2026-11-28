@@ -88,7 +88,7 @@ const en = {
     errDecode: "Can't be decoded as audio.",
   },
   call: {
-    asrCorrected: "Corrected with Gemini",
+    asrCorrected: "Corrected with Gemma",
     originalAsr: "View original ASR",
     intent: "Intent",
     uploaded: "uploaded {ago}",
@@ -264,7 +264,7 @@ const en = {
     steps: [
       ["Upload & validation", "Format, size, emptiness and decodability are checked per file; rejected files are reported with a reason, the other files continue."],
       ["Speech-to-text", "Raw audio is sent unchanged to the ASR engine. Output: time-stamped, speaker-labelled segments in the original script (Arabic for Darija, Latin for French)."],
-      ["Conversation analysis", "Gemini reads the full transcript and returns structured JSON: sentiment, purpose, urgency, outcome, emotions, risks, entities, agent score and per-line English translations."],
+      ["Conversation analysis", "Gemma reads the full transcript and returns structured JSON: sentiment, purpose, urgency, outcome, emotions, risks, entities, agent score and per-line English translations."],
       ["Storage & analytics", "Audio in a private Supabase bucket, results in Postgres; the dashboard aggregates by purpose, language and time."],
     ],
     whyItems: [
@@ -606,6 +606,11 @@ const en = {
     missing: "Missing or conflicting information",
   },
   presentation: {
+    asrTranslate: "Local English translation",
+    asrTranslateHint: "Turn off for faster raw transcription. Activate the preset to apply.",
+    translatorReady: "Translator ready on {device}",
+    translatorUnavailable: "Local translator unavailable",
+    analysisChoices: "Analysis model choices",
     title: "Presentation controls",
     active: "Active preset · {name}",
     provider: "Provider",

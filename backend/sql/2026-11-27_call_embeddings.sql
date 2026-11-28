@@ -1,5 +1,5 @@
 -- Applied to the shared Supabase project on 2026-11-27.
--- Semantic search for the assistant: Voyage embeddings of call summaries and transcript windows.
+-- Semantic search for the assistant: Open-weight embeddings (Qwen3-Embedding-0.6B, 1024 dims) of call summaries and transcript windows.
 create extension if not exists vector with schema extensions;
 
 create table public.call_embeddings (
