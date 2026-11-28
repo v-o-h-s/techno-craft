@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
 export type LiveWaveformProps = HTMLAttributes<HTMLDivElement> & {
   active?: boolean
   processing?: boolean
-  deviceId?: string
+  stream?: MediaStream
   barWidth?: number
   barHeight?: number
   barGap?: number
@@ -23,14 +23,12 @@ export type LiveWaveformProps = HTMLAttributes<HTMLDivElement> & {
   updateRate?: number
   mode?: "scrolling" | "static"
   onError?: (error: Error) => void
-  onStreamReady?: (stream: MediaStream) => void
-  onStreamEnd?: () => void
 }
 
 export const LiveWaveform = ({
   active = false,
   processing = false,
-  deviceId,
+  stream,
   barWidth = 3,
   barGap = 1,
   barRadius = 1.5,
@@ -46,8 +44,6 @@ export const LiveWaveform = ({
   updateRate = 30,
   mode = "static",
   onError,
-  onStreamReady,
-  onStreamEnd,
   className,
   ...props
 }: LiveWaveformProps) => {
@@ -55,8 +51,6 @@ export const LiveWaveform = ({
   const containerRef = useRef<HTMLDivElement>(null)
   const historyRef = useRef<number[]>([])
   const analyserRef = useRef<AnalyserNode | null>(null)
-  const audioContextRef = useRef<AudioContext | null>(null)
-  const streamRef = useRef<MediaStream | null>(null)
   const animationRef = useRef<number>(0)
   const lastUpdateRef = useRef<number>(0)
   const processingAnimationRef = useRef<number | null>(null)
@@ -228,98 +222,29 @@ export const LiveWaveform = ({
     }
   }, [processing, active, barWidth, barGap, mode])
 
-  // Handle microphone setup and teardown
+  // Visualize the exact stream being saved by the recorder.
   useEffect(() => {
-    if (!active) {
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach((track) => track.stop())
-        streamRef.current = null
-        onStreamEnd?.()
-      }
-      if (
-        audioContextRef.current &&
-        audioContextRef.current.state !== "closed"
-      ) {
-        audioContextRef.current.close()
-        audioContextRef.current = null
-      }
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current)
-        animationRef.current = 0
-      }
-      return
+    if (!active || !stream) return
+    const AudioContextConstructor =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+    let audioContext: AudioContext | undefined
+    try {
+      audioContext = new AudioContextConstructor()
+      const analyser = audioContext.createAnalyser()
+      analyser.fftSize = fftSize
+      analyser.smoothingTimeConstant = smoothingTimeConstant
+      audioContext.createMediaStreamSource(stream).connect(analyser)
+      analyserRef.current = analyser
+      historyRef.current = []
+    } catch (error) {
+      onError?.(error as Error)
     }
-
-    const setupMicrophone = async () => {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          audio: deviceId
-            ? {
-                deviceId: { exact: deviceId },
-                echoCancellation: true,
-                noiseSuppression: true,
-                autoGainControl: true,
-              }
-            : {
-                echoCancellation: true,
-                noiseSuppression: true,
-                autoGainControl: true,
-              },
-        })
-        streamRef.current = stream
-        onStreamReady?.(stream)
-
-        const AudioContextConstructor =
-          window.AudioContext ||
-          (window as unknown as { webkitAudioContext: typeof AudioContext })
-            .webkitAudioContext
-        const audioContext = new AudioContextConstructor()
-        const analyser = audioContext.createAnalyser()
-        analyser.fftSize = fftSize
-        analyser.smoothingTimeConstant = smoothingTimeConstant
-
-        const source = audioContext.createMediaStreamSource(stream)
-        source.connect(analyser)
-
-        audioContextRef.current = audioContext
-        analyserRef.current = analyser
-
-        // Clear history when starting
-        historyRef.current = []
-      } catch (error) {
-        onError?.(error as Error)
-      }
-    }
-
-    setupMicrophone()
-
     return () => {
-      if (streamRef.current) {
-        streamRef.current.getTracks().forEach((track) => track.stop())
-        streamRef.current = null
-        onStreamEnd?.()
-      }
-      if (
-        audioContextRef.current &&
-        audioContextRef.current.state !== "closed"
-      ) {
-        audioContextRef.current.close()
-        audioContextRef.current = null
-      }
-      if (animationRef.current) {
-        cancelAnimationFrame(animationRef.current)
-        animationRef.current = 0
-      }
+      analyserRef.current = null
+      if (audioContext) void audioContext.close()
     }
-  }, [
-    active,
-    deviceId,
-    fftSize,
-    smoothingTimeConstant,
-    onError,
-    onStreamReady,
-    onStreamEnd,
-  ])
+  }, [active, stream, fftSize, smoothingTimeConstant, onError])
 
   // Animation loop
   useEffect(() => {

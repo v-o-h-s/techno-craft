@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     llm_api_key: str
     llm_model: str = "ag/gemini-3.8-flash"
     llm_timeout_s: float = 180
+    llm_correct_asr: bool = False
     # Assistant chat; empty means llm_model.
     assistant_model: str = ""
 

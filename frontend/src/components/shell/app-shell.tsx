@@ -5,6 +5,7 @@ import {
   Building2,
   ChartColumnBig,
   Check,
+  ClipboardCheck,
   ChevronsUpDown,
   Code2,
   Globe,
@@ -43,6 +44,7 @@ import { cn } from "@/lib/utils"
 const NAV = [
   { href: "/", label: "nav.speechToText", icon: AudioLines },
   { href: "/calls", label: "nav.calls", icon: Phone },
+  { href: "/review", label: "nav.review", icon: ClipboardCheck },
   { href: "/analytics", label: "nav.analytics", icon: ChartColumnBig },
   { href: "/assistant", label: "nav.assistant", icon: MessagesSquare },
 ]
@@ -277,7 +279,7 @@ function Header({ crumbs, onToggle, onSearch }: { crumbs: Crumb[]; onToggle: () 
       <Link href="/" className="lg:hidden">
         <SpectralMark />
       </Link>
-      <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-sm">
+      <nav aria-label={t("platform.breadcrumb")} className="flex min-w-0 items-center gap-1.5 text-sm">
         {crumbs.map((c, i) => (
           <span key={i} className="flex min-w-0 items-center gap-1.5">
             {i > 0 && <span className="text-subtle">/</span>}

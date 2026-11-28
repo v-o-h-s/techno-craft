@@ -153,7 +153,16 @@ export interface TranscriptMatch {
   translation_en: string | null
 }
 
+export interface Finding {
+  text: Record<"en" | "fr" | "ar", string>
+  segment: number | null
+  quote: string
+  redacted_quote?: string
+}
+export type Findings = Record<string, Finding>
+
 export interface Segment {
+  timing?: "estimated" | "chunk" | "reviewed" | "provider"
   id: number
   idx: number
   speaker: string
@@ -175,6 +184,11 @@ export interface LocalizedCallAnalysis {
 }
 
 export interface CallAnalysis {
+  finding_labels?: Record<string, string>
+  classifications?: { key: string; label: string; value: string | null }[]
+  findings?: Findings
+  review?: { revision: number; findings_stale?: boolean; source: string | null; findings?: Findings; notes?: string; reviewer?: string; approved_at?: string | null }
+  asr_correction?: { model: string; original_transcript: string; corrected_segments: number }
   localized?: Partial<Record<"en" | "fr" | "ar", LocalizedCallAnalysis>>
   code_switching?: string
   sentiment_trajectory?: string
@@ -190,6 +204,7 @@ export interface CallAnalysis {
 }
 
 export interface CallDetail extends CallRow {
+  playback_lead_in?: number
   transcript: string | null
   stt_engine: string | null
   stt_confidence: number | null

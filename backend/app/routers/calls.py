@@ -7,7 +7,8 @@ from fastapi.responses import Response
 from app.config import get_settings
 from app.db import get_db
 from app.security import CurrentMember
-from app.services import audio, exporters
+from app.services import analysis_policy, analyzer, audio, company, exporters, model_gateway, review
+from app.services.pipeline import now_iso
 from app.services.search import safe_term as _safe, transcript_hits as _transcript_hits
 from app.services.pipeline import submit_calls
 
@@ -137,10 +138,108 @@ def export_calls(
                     headers=exporters.disposition("spectral-calls.csv"))
 
 
+@router.get("/review")
+def review_queue(user: dict = CurrentMember, offset: int = Query(0, ge=0)):
+    columns = ("id,filename,status,created_at,processed_at,"
+               "review:analysis->review,findings:analysis->findings,require_evidence:analysis->require_evidence")
+    rows = (get_db().table("calls").select(columns).eq("company_id", user["company_id"])
+            .in_("status", ["done", "failed"]).order("created_at", desc=True).order("id")
+            .range(offset, offset + 49).execute().data)
+    return [{**row, "reasons": review.review_reasons({**row, "analysis": row}),
+             "review": {"approved_at": (row.get("review") or {}).get("approved_at")},
+             "findings": None} for row in rows]
+
+
+def _save_review_analysis(call, analysis):
+    query = (get_db().table("calls").update({"analysis": analysis}).eq("id", call["id"])
+             .eq("company_id", call["company_id"]).eq("status", call["status"]))
+    old = call.get("analysis") or {}
+    for path, value in (
+        ("analysis->review->>revision", (old.get("review") or {}).get("revision")),
+        ("analysis->>findings_updated_at", old.get("findings_updated_at")),
+    ):
+        query = query.is_(path, "null") if value is None else query.eq(path, str(value))
+    if call.get("processed_at"):
+        query = query.eq("processed_at", call["processed_at"])
+    if not query.execute().data:
+        raise HTTPException(409, "This recording changed. Reload it before saving.")
+
+
+@router.post("/{call_id}/review")
+def save_review(call_id: str, body: review.ReviewSave, user: dict = CurrentMember):
+    call = _owned_call(call_id, user)
+    analysis = dict(call.get("analysis") or {})
+    old = analysis.get("review") or {}
+    if call["status"] not in ("done", "failed") or old.get("revision", 0) != body.revision:
+        raise HTTPException(409, "This recording changed. Reload it before saving.")
+    base = _segments(call_id)
+    if not base:
+        raise HTTPException(422, "There is no transcript to review.")
+    rows = {row["idx"]: row for row in base}
+    edits = [edit.model_dump() for edit in body.segments]
+    if len({edit["idx"] for edit in edits}) != len(edits):
+        raise HTTPException(422, "Each transcript span can only be edited once.")
+    for edit in edits:
+        stamp = edit["start_sec"]
+        if (edit["idx"] not in rows or not edit["text"].strip()
+                or (stamp is not None and call.get("duration_sec") and stamp >= call["duration_sec"])):
+            raise HTTPException(422, "A transcript span or playback time is invalid.")
+    edits = [edit for edit in edits if any(rows[edit["idx"]].get(key) != value for key, value in edit.items())]
+    record = {"revision": body.revision + 1, "segments": edits, "notes": body.notes,
+              "source": call.get("processed_at"), "reviewer": user["username"],
+              "updated_at": now_iso(), "approved_at": now_iso() if body.approve else None}
+    previous_edits = old.get("segments", []) if old.get("source") == call.get("processed_at") else []
+    record["findings_stale"] = bool(not body.approve and (edits != previous_edits or old.get("findings_stale")))
+    analysis["review"] = record
+    effective = review.reviewed_segments({**call, "analysis": analysis}, base)
+    keys = (*review.FINDINGS, *(analysis.get("finding_labels") or {}))
+    if set(body.findings) - set(keys):
+        raise HTTPException(422, "A finding is no longer configured for this recording.")
+    candidates = {key: item.model_dump() for key, item in body.findings.items()}
+    record["findings"] = review.validate_findings(candidates, effective, keys)
+    if any(item["quote"] and not record["findings"][key]["quote"] for key, item in candidates.items()):
+        raise HTTPException(422, "Each evidence quote must be an exact part of its selected transcript span.")
+    analysis_policy.mask_generated(record, analysis_policy.load({"id": user["company_id"]}))
+    record["findings"] = {
+        key: item for key, item in record["findings"].items()
+        if item != (analysis.get("findings") or {}).get(key)
+    }
+    _save_review_analysis(call, analysis)
+    return record
+
+
+@router.post("/{call_id}/review/refresh")
+def refresh_review(call_id: str, user: dict = CurrentMember):
+    call = _owned_call(call_id, user)
+    rows = review.reviewed_segments(call, _segments(call_id))
+    if not rows or call["status"] not in ("done", "failed"):
+        raise HTTPException(409, "Wait for transcription to finish.")
+    workspace = company.get_company(user["company_id"])
+    preset = model_gateway.active(workspace)
+    if preset.task("analysis").enabled is False:
+        raise HTTPException(409, "Analysis is disabled in the active preset.")
+    try:
+        result = analyzer.analyze_call(rows, workspace, preset, isolated=True)
+    except analyzer.AnalysisError as exc:
+        raise HTTPException(502, str(exc)) from exc
+    analysis = dict(call.get("analysis") or {})
+    manual = (analysis.get("review") or {}).get("findings") or {}
+    labels = {key: value for key, value in (analysis.get("finding_labels") or {}).items() if key in manual}
+    analysis.update(findings=result["findings"], finding_labels={**labels, **result["finding_labels"]},
+                    classifications=result["classifications"], require_evidence=preset.require_evidence,
+                    findings_updated_at=now_iso())
+    if analysis.get("review"):
+        analysis["review"] = {**analysis["review"], "approved_at": None, "findings_stale": False,
+                              "revision": analysis["review"]["revision"] + 1}
+    _save_review_analysis(call, analysis)
+    return {"ok": True}
+
+
 @router.get("/{call_id}")
 def get_call(call_id: str, user: dict = CurrentMember):
     call = _owned_call(call_id, user)
-    call["segments"] = _segments(call_id)
+    call["segments"] = review.reviewed_segments(call, _segments(call_id))
+    call["playback_lead_in"] = model_gateway.active({"id": user["company_id"]}).lead_in
     return call
 
 
@@ -156,7 +255,10 @@ def retry_call(call_id: str, user: dict = CurrentMember):
     call = _owned_call(call_id, user)
     if call["status"] not in ("failed", "done"):
         raise HTTPException(409, "This call is still being processed.")
-    get_db().table("calls").update({"status": "queued", "error": None}).eq("id", call_id).execute()
+    queued = (get_db().table("calls").update({"status": "queued", "error": None})
+              .eq("id", call_id).eq("status", call["status"]).execute().data)
+    if not queued:
+        raise HTTPException(409, "This call is already queued.")
     submit_calls([call_id])
     return {"ok": True}
 
@@ -174,7 +276,7 @@ def delete_call(call_id: str, user: dict = CurrentMember):
 @router.get("/{call_id}/export")
 def export_call(call_id: str, format: str = Query("txt", pattern="^(txt|srt|json|csv)$"), user: dict = CurrentMember):
     call = _owned_call(call_id, user)
-    segs = _segments(call_id)
+    segs = review.reviewed_segments(call, _segments(call_id))
     base = call["filename"].rsplit(".", 1)[0]
     if format == "srt":
         body, mt = exporters.call_srt(segs), "application/x-subrip"

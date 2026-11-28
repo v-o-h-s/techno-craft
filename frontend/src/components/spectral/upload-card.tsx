@@ -40,18 +40,33 @@ export function UploadCard() {
   const [files, setFiles] = useState<Staged[]>([])
   const [dragging, setDragging] = useState(false)
   const [progress, setProgress] = useState<number | null>(null)
-  const [recording, setRecording] = useState(false)
+  const [recordingStream, setRecordingStream] = useState<MediaStream | null>(null)
+  const recording = recordingStream !== null
   const [recSeconds, setRecSeconds] = useState(0)
   const recorderRef = useRef<MediaRecorder | null>(null)
+  const startingRef = useRef(false)
+  const mountedRef = useRef(false)
 
-  const add = useCallback((list: FileList | File[]) => {
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      const recorder = recorderRef.current
+      if (!recorder) return
+      recorderRef.current = null
+      if (recorder.state !== "inactive") recorder.stop()
+      recorder.stream.getTracks().forEach((track) => track.stop())
+    }
+  }, [])
+
+  const add = useCallback((list: FileList | File[], recordedDuration?: number) => {
     const next: Staged[] = Array.from(list)
       .filter((f) => !f.name.startsWith("."))
       .map((file) => ({
         id: `${file.name}-${file.size}-${file.lastModified}-${Math.random().toString(36).slice(2, 7)}`,
         file,
         url: URL.createObjectURL(file),
-        duration: null,
+        duration: recordedDuration ?? null,
         error: validate(file, t),
       }))
     setFiles((prev) => [...prev, ...next])
@@ -60,8 +75,11 @@ export function UploadCard() {
       if (s.error) return
       const a = new Audio()
       a.preload = "metadata"
-      a.onloadedmetadata = () =>
-        setFiles((prev) => prev.map((p) => (p.id === s.id ? { ...p, duration: Number.isFinite(a.duration) ? a.duration : null } : p)))
+      a.onloadedmetadata = () => {
+        if (Number.isFinite(a.duration)) {
+          setFiles((prev) => prev.map((p) => p.id === s.id ? { ...p, duration: a.duration } : p))
+        }
+      }
       a.onerror = () =>
         setFiles((prev) =>
           prev.map((p) => (p.id === s.id && /\.(mp3|wav|ogg|m4a|flac)$/i.test(p.file.name) ? { ...p, error: t("upload.errDecode") } : p)),
@@ -84,29 +102,51 @@ export function UploadCard() {
   }, [recording])
 
   async function startRecording() {
+    if (startingRef.current || recorderRef.current) return
+    startingRef.current = true
+    let stream: MediaStream | undefined
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
-      const rec = new MediaRecorder(stream)
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      })
+      if (!mountedRef.current) {
+        stream.getTracks().forEach((track) => track.stop())
+        return
+      }
+      const formats = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4"]
+      const mimeType = formats.find((format) => MediaRecorder.isTypeSupported(format))
+      const rec = new MediaRecorder(stream, { mimeType, audioBitsPerSecond: 128000 })
       const chunks: Blob[] = []
-      rec.ondataavailable = (e) => e.data.size && chunks.push(e.data)
+      const startedAt = performance.now()
+      rec.ondataavailable = ({ data }) => {
+        if (data.size) chunks.push(data)
+      }
       rec.onstop = () => {
-        stream.getTracks().forEach((t) => t.stop())
+        rec.stream.getTracks().forEach((track) => track.stop())
+        if (!mountedRef.current || recorderRef.current !== rec) return
+        recorderRef.current = null
+        setRecordingStream(null)
+        const type = rec.mimeType || chunks[0]?.type || "audio/webm"
+        const container = type.split(";")[0]
+        const extension = container === "audio/mp4" ? "m4a" : container === "audio/ogg" ? "ogg" : "webm"
         const stamp = new Date().toISOString().slice(0, 19).replace(/[T:]/g, "-")
-        add([new File(chunks, `recording-${stamp}.webm`, { type: rec.mimeType || "audio/webm" })])
+        add([new File(chunks, `recording-${stamp}.${extension}`, { type })], (performance.now() - startedAt) / 1000)
       }
       rec.start()
       recorderRef.current = rec
       setRecSeconds(0)
-      setRecording(true)
+      setRecordingStream(stream)
     } catch {
-      toast.error(t("upload.micDenied"))
+      stream?.getTracks().forEach((track) => track.stop())
+      if (mountedRef.current) toast.error(t("upload.micDenied"))
+    } finally {
+      startingRef.current = false
     }
   }
 
   function stopRecording() {
-    recorderRef.current?.stop()
-    recorderRef.current = null
-    setRecording(false)
+    const recorder = recorderRef.current
+    if (recorder && recorder.state !== "inactive") recorder.stop()
   }
 
   const valid = files.filter((f) => !f.error)
@@ -159,7 +199,7 @@ export function UploadCard() {
         >
           {recording ? (
             <div className="flex min-h-45 flex-col items-center justify-center gap-4 p-5">
-              <LiveWaveform active height={56} barWidth={3} barGap={2} mode="static" className="w-full max-w-md" />
+              <LiveWaveform active stream={recordingStream ?? undefined} height={56} barWidth={3} barGap={2} mode="static" className="w-full max-w-md" />
               <div className="flex items-center gap-3">
                 <span className="text-negative flex items-center gap-1.5 text-sm font-medium tabular-nums">
                   <span className="bg-negative size-2 animate-pulse rounded-full" />

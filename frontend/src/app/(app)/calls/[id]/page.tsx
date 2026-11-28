@@ -2,21 +2,14 @@
 
 import { AlertTriangle, Download, Languages, Loader2, MessagesSquare, RotateCcw, Trash2 } from "lucide-react"
 import dynamic from "next/dynamic"
-import { useParams, useRouter, useSearchParams } from "next/navigation"
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation"
+import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import useSWR from "swr"
 
 import { useBreadcrumbs } from "@/components/shell/app-shell"
-import {
-  CallStatusPill,
-  Highlight,
-  PageHeader,
-  Pill,
-  SentimentBadge,
-  SpeakerTag,
-  intentTone,
-} from "@/components/spectral/bits"
+import { CallStatusPill, PageHeader } from "@/components/spectral/bits"
+import { RecordingReview, SpeakerTimeline } from "@/components/spectral/recording-review"
 import {
   AudioPlayerButton,
   AudioPlayerDuration,
@@ -25,7 +18,6 @@ import {
   AudioPlayerSpeed,
   AudioPlayerTime,
   useAudioPlayer,
-  useAudioPlayerTime,
 } from "@/components/ui/audio-player"
 import {
   DropdownMenu,
@@ -36,10 +28,8 @@ import {
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { ShimmeringText } from "@/components/ui/shimmering-text"
 import { Skeleton } from "@/components/ui/skeleton"
-import { usePurposeLabel } from "@/lib/company"
 import { useI18n } from "@/i18n/provider"
 import { api, fetcher, postJson, type CallDetail, type Segment } from "@/lib/api"
-import { clock, isRtl } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 const WORKING = ["queued", "transcribing", "analyzing"]
@@ -50,6 +40,7 @@ const AssistantChat = dynamic(() => import("@/components/spectral/assistant-chat
 export default function CallPage() {
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
+  const reviewMode = usePathname().startsWith("/review/")
   const { t, ago, duration } = useI18n()
   const { data: call, error, mutate } = useSWR<CallDetail>(`/api/calls/${id}`, fetcher, {
     refreshInterval: (d) => (!d || WORKING.includes(d.status) ? 2000 : 0),
@@ -57,19 +48,12 @@ export default function CallPage() {
   const { data: audio } = useSWR<{ url: string }>(call ? `/api/calls/${id}/audio` : null, fetcher, {
     revalidateOnFocus: false,
   })
-  // Opened from a search result: ?seg= is the matching line, ?q= the searched words.
   const params = useSearchParams()
-  const term = params.get("q")
-  const focus = params.get("seg") != null ? Number(params.get("seg")) : null
-  const [translateChoice, setTranslate] = useState<boolean | null>(null)
   const [retrying, setRetrying] = useState(false)
   const [askOpen, setAskOpen] = useState(false)
-  const focusSeg = focus != null ? call?.segments.find((s) => s.idx === focus) : undefined
-  const matchInTranslation = !!term && !!focusSeg && !focusSeg.text.toLowerCase().includes(term.toLowerCase()) && !!focusSeg.translation_en
-  // Until toggled, translations show when the searched words only appear in English.
-  const translate = translateChoice ?? matchInTranslation
+  const [translate, setTranslate] = useState(false)
   useBreadcrumbs([
-    { label: t("nav.calls"), href: "/calls" },
+    { label: t(reviewMode ? "nav.review" : "nav.calls"), href: reviewMode ? "/review" : "/calls" },
     { label: call?.filename ?? "…" },
   ])
 
@@ -123,7 +107,7 @@ export default function CallPage() {
           description={`${duration(call.duration_sec)} · ${t("call.uploaded", { ago: ago(call.created_at) })}`}
           actions={
             <>
-              {call.status === "done" && (
+              {call.segments.length > 0 && (
                 <button onClick={() => setAskOpen(true)} className={outlineBtn}>
                   <MessagesSquare className="size-4" />
                   {t("assistant.askAi")}
@@ -138,7 +122,7 @@ export default function CallPage() {
                   {t("call.english")}
                 </button>
               )}
-              {(call.status === "failed" || call.status === "done") && (
+              {!reviewMode && (call.status === "failed" || call.status === "done") && (
                 <button onClick={retry} disabled={retrying} className={outlineBtn}>
                   {retrying ? <Loader2 className="size-4 animate-spin" /> : <RotateCcw className="size-4" />}
                   {t("call.rerun")}
@@ -188,21 +172,19 @@ export default function CallPage() {
           </div>
         )}
 
-        <PlayerBar src={audio?.url} id={call.id} />
-
-        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="min-w-0">
-            {working && !call.segments.length ? (
-              <div className="bg-surface flex min-h-60 flex-col items-center justify-center gap-2 rounded-2xl">
-                <ShimmeringText text={call.status === "analyzing" ? t("call.analysing") : t("call.transcribing")} className="text-sm font-medium" />
-                <p className="text-muted-foreground text-xs">{t("call.autoUpdate")}</p>
-              </div>
-            ) : (
-              <Transcript segments={call.segments} translate={translate} focus={focus} term={term} />
-            )}
-          </div>
-          <AnalysisPanel call={call} working={working} />
+        <div className="bg-background sticky top-0 z-10 pb-2">
+          <PlayerBar src={audio?.url} id={call.id} />
+          <SpeakerTimeline segments={call.segments} duration={call.duration_sec} />
         </div>
+        {working && !call.segments.length ? (
+          <div className="bg-surface flex min-h-60 flex-col items-center justify-center gap-2 rounded-2xl">
+            <ShimmeringText text={call.status === "analyzing" ? t("call.analysing") : t("call.transcribing")} className="text-sm font-medium" />
+            <p className="text-muted-foreground text-xs">{t("call.autoUpdate")}</p>
+          </div>
+        ) : (
+          <RecordingReview key={call.id} call={call} saved={mutate} reviewMode={reviewMode && !working}
+            translated={translate} initialFocus={params.get("seg")} searchTerm={params.get("q")} />
+        )}
       </div>
       <Sheet open={askOpen} onOpenChange={setAskOpen}>
         <SheetContent className="w-full gap-0 p-5 sm:max-w-[520px]">
@@ -240,173 +222,5 @@ function PlayerBar({ src, id }: { src?: string; id: string }) {
       <AudioPlayerDuration className="w-10 text-end text-xs" />
       <AudioPlayerSpeed variant="ghost" size="icon" className="size-8" />
     </div>
-  )
-}
-
-function Transcript({ segments, translate, focus, term }: { segments: Segment[]; translate: boolean; focus: number | null; term: string | null }) {
-  const { t } = useI18n()
-  const player = useAudioPlayer()
-  const time = useAudioPlayerTime()
-  const listRef = useRef<HTMLOListElement>(null)
-  const current = useMemo(
-    () => (player.isPlaying || time > 0 ? segments.findIndex((s) => time >= Number(s.start_sec ?? 0) && time < Number(s.end_sec ?? 0)) : -1),
-    [segments, time, player.isPlaying],
-  )
-  useEffect(() => {
-    if (current < 0 || !player.isPlaying) return
-    listRef.current?.querySelector(`[data-idx="${current}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" })
-  }, [current, player.isPlaying])
-  useEffect(() => {
-    if (focus == null) return
-    listRef.current?.querySelector(`[data-seg="${focus}"]`)?.scrollIntoView({ block: "center" })
-  }, [focus, segments.length])
-
-  if (!segments.length) return <p className="text-muted-foreground text-sm">{t("call.noTranscript")}</p>
-  return (
-    <ol ref={listRef} className="flex flex-col">
-      {segments.map((s, i) => {
-        const rtl = isRtl(s.text)
-        return (
-          <li
-            key={s.id}
-            data-idx={i}
-            data-seg={s.idx}
-            className={cn(
-              "group grid grid-cols-[88px_minmax(0,1fr)] gap-4 rounded-xl px-3 py-3 transition-colors",
-              i === current ? "bg-gray-alpha-100" : s.idx === focus ? "bg-warning-soft/50" : "hover:bg-gray-alpha-50",
-            )}
-          >
-            <div className="pt-0.5">
-              <SpeakerTag speaker={s.speaker} />
-              <button
-                onClick={() => {
-                  player.seek(Number(s.start_sec ?? 0))
-                  player.play()
-                }}
-                className="text-subtle hover:text-foreground tabular mt-1 block text-xs"
-              >
-                {clock(s.start_sec)}
-              </button>
-            </div>
-            <div className="min-w-0">
-              <p dir="auto" className={cn("text-[15px] leading-7 [unicode-bidi:plaintext]", rtl && "text-[16px]")}>
-                <Highlight text={s.text} term={term} />
-              </p>
-              {translate && s.translation_en && (
-                <p dir="ltr" lang="en" className="text-muted-foreground mt-1 text-start text-sm leading-6">
-                  <Highlight text={s.translation_en} term={term} />
-                </p>
-              )}
-            </div>
-          </li>
-        )
-      })}
-    </ol>
-  )
-}
-
-function Row({ k, children }: { k: string; children: React.ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-3 py-1.5 text-sm">
-      <span className="text-muted-foreground">{k}</span>
-      <span className="text-end">{children}</span>
-    </div>
-  )
-}
-
-function Block({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div className="border-t border-gray-alpha-100 py-4 first:border-t-0 first:pt-0">
-      <p className="text-muted-foreground mb-2 text-xs font-medium">{title}</p>
-      {children}
-    </div>
-  )
-}
-
-function AnalysisPanel({ call, working }: { call: CallDetail; working: boolean }) {
-  const { t, tl, locale } = useI18n()
-  const purposeLabel = usePurposeLabel()
-  if (working || call.status === "failed" || !call.summary) {
-    return (
-      <aside className="rounded-2xl border border-gray-alpha-200 p-5">
-        <p className="text-sm font-medium">{t("call.analysis")}</p>
-        <p className="text-muted-foreground mt-1 text-sm">
-          {working ? t("call.availableOnce") : t("call.noAnalysis")}
-        </p>
-      </aside>
-    )
-  }
-  const a = call.analysis ?? {}
-  const localized = a.localized?.[locale]
-  const analysisLang = localized ? locale : "en"
-  const actionItems = localized?.action_items ?? call.action_items
-  const ent = a.customer_entities ?? {}
-
-  return (
-    <aside className="h-fit rounded-2xl border border-gray-alpha-200 p-5 lg:sticky lg:top-[66px]">
-      <Block title={t("call.summary")}>
-        <p dir="auto" lang={analysisLang} className="text-start text-sm leading-relaxed">{localized?.summary ?? call.summary}</p>
-        {locale !== "en" && !localized && <p className="text-subtle mt-1.5 text-xs">{t("call.aiNote")}</p>}
-      </Block>
-
-      <Block title={t("call.sentiment")}>
-        <div className="flex items-center justify-between">
-          <SentimentBadge value={call.sentiment} />
-          {call.sentiment_score != null && (
-            <span dir="ltr" className="tabular text-muted-foreground text-sm">
-              {(call.sentiment_score > 0 ? "+" : "") + Number(call.sentiment_score).toFixed(2)}
-            </span>
-          )}
-        </div>
-        <div className="mt-3">
-          <Row k={t("call.mood")}>{tl("enum", a.sentiment_trajectory)}</Row>
-        </div>
-      </Block>
-
-      <Block title={t("call.purpose")}>
-        <p className="text-sm font-medium">{purposeLabel(call.purpose)}</p>
-        <p dir="auto" lang={analysisLang} className="text-muted-foreground mt-1 text-start text-sm leading-relaxed">{localized?.purpose_detail ?? call.purpose_detail}</p>
-        <div className="mt-3">
-          <Row k={t("call.intent")}>
-            {call.intent ? <Pill tone={intentTone(call.intent)}>{tl("intent", call.intent)}</Pill> : "—"}
-          </Row>
-        </div>
-      </Block>
-
-      {!!a.risk_flags?.length && (
-        <Block title={t("call.riskFlags")}>
-          <div className="flex flex-wrap gap-1.5">
-            {a.risk_flags.map((f) => (
-              <Pill key={f} tone="negative">
-                {tl("risk", f)}
-              </Pill>
-            ))}
-          </div>
-        </Block>
-      )}
-
-      {!!actionItems?.length && (
-        <Block title={t("call.followUp")}>
-          <ul className="flex flex-col gap-1.5">
-            {actionItems.map((item, i) => (
-              <li key={i} dir="auto" lang={analysisLang} className="flex gap-2 text-start text-sm">
-                <span className="border-gray-alpha-200 mt-1 size-3.5 shrink-0 rounded border" />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </Block>
-      )}
-
-      {(ent.location || ent.reference_number || ent.amount_da || ent.deadline) && (
-        <Block title={t("call.extracted")}>
-          {ent.location && <Row k={t("call.location")}>{ent.location}</Row>}
-          {ent.reference_number && <Row k={t("call.reference")}>{ent.reference_number}</Row>}
-          {ent.amount_da != null && <Row k={t("call.amount")}>{Number(ent.amount_da).toLocaleString()} DA</Row>}
-          {ent.deadline && <Row k={t("call.deadline")}>{ent.deadline}</Row>}
-        </Block>
-      )}
-
-    </aside>
   )
 }

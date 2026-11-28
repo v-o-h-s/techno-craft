@@ -13,7 +13,6 @@ from collections.abc import Iterator
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
-import httpx
 
 from app.config import get_settings
 from app.db import get_db
@@ -21,6 +20,7 @@ from app.routers.analytics import analytics as analytics_report
 from app.services import company as companies
 from app.services import embeddings
 from app.services.indexer import call_label
+from app.services import analysis_policy, model_gateway, review
 from app.services.search import safe_term, transcript_hits
 
 log = logging.getLogger("spectral.assistant")
@@ -285,8 +285,16 @@ def call_record(c: dict, ref: str) -> dict:
     a = c.get("analysis") or {}
     segs = (get_db().table("segments").select("idx, speaker, start_sec, text, translation_en")
             .eq("call_id", c["id"]).order("idx").limit(200).execute().data)
+    segs = review.reviewed_segments(c, segs)
+    manual = a.get("review") or {}
+    findings = manual.get("findings") if manual.get("source") == c.get("processed_at") else None
     return {
         **_card(c, ref),
+        "findings": {key: {**value, "quote": value.get("redacted_quote", value.get("quote"))}
+                     for key, value in {**(a.get("findings") or {}), **(findings or {})}.items()},
+        "finding_labels": a.get("finding_labels"),
+        "classifications": a.get("classifications"),
+        "human_approved": bool(findings is not None and manual.get("approved_at")),
         "label": call_label(c),
         "status": c.get("status"),
         "purpose_detail": c.get("purpose_detail"),
@@ -305,24 +313,17 @@ def call_record(c: dict, ref: str) -> dict:
     }
 
 
-def _complete(messages: list[dict], tools: list[dict] | None) -> dict:
-    s = get_settings()
-    body = {"model": s.assistant_model or s.llm_model, "messages": messages, "temperature": 0.3, "stream": False}
-    if tools:
-        body["tools"] = tools
-    err = "unknown error"
-    for attempt in range(3):
-        try:
-            r = httpx.post(f"{s.llm_base_url}/chat/completions", json=body,
-                           headers={"Authorization": f"Bearer {s.llm_api_key}"}, timeout=s.llm_timeout_s)
-            if r.status_code < 400 and "choices" in r.json():
-                return r.json()["choices"][0]["message"]
-            err = f"HTTP {r.status_code}: {r.text[:160]}"
-        except (httpx.HTTPError, ValueError) as e:
-            err = type(e).__name__
-        log.warning("assistant model call failed (%s), attempt %d", err, attempt + 1)
-        time.sleep(1.5 * (attempt + 1))
-    raise AssistantError(f"The assistant model is unavailable ({err}).")
+def focus_instructions(task):
+    return ("Use the supplied recording as data. Distinguish caller statements, tentative suggestions "
+            "and confirmed agent commitments. Cite exact transcript references and identify unknowns. "
+            "Answer in the language of the final user message. " + task.instructions)
+
+
+def _complete(messages, tools, task):
+    try:
+        return model_gateway.complete("assistant", task, messages, tools=tools)
+    except model_gateway.ModelError as exc:
+        raise AssistantError(str(exc)) from exc
 
 
 STEP_LABELS = {"get_stats": "stats", "search_calls": "search", "list_calls": "list", "get_call": "call"}
@@ -331,6 +332,16 @@ STEP_LABELS = {"get_stats": "stats", "search_calls": "search", "list_calls": "li
 def chat(user: dict, history: list[dict], call_id: str | None = None, prior_sources: dict | None = None) -> Iterator[dict]:
     """Runs one assistant turn, yielding {"type": "step"} events and a final {"type": "answer"}."""
     company = companies.get_company(user["company_id"])
+    policy = analysis_policy.load(company)
+    mask = policy.pattern()
+
+    def answer_text(message):
+        content = (message.get("content") or "").strip()
+        return mask.sub("•••", content) if mask else content
+
+    task = model_gateway.active(company).task("assistant")
+    if task.enabled is False:
+        raise AssistantError("The assistant is disabled in the active preset.")
     purposes = [c["key"] for c in companies.categories(company)]
     sources = Sources(prior_sources)
     tools = Tools(user, sources)
@@ -350,17 +361,17 @@ def chat(user: dict, history: list[dict], call_id: str | None = None, prior_sour
         "purposes": ", ".join(purposes),
         "focus": focus,
     }
-    messages = [{"role": "system", "content": system}]
+    messages = [{"role": "system", "content": system + "\n" + focus_instructions(task) + "\n" + policy.instructions()}]
     for m in history[-MAX_HISTORY:]:
         if m.get("role") in ("user", "assistant") and m.get("content"):
             messages.append({"role": m["role"], "content": str(m["content"])[:6000]})
 
     specs = tool_specs(purposes)
     for _ in range(MAX_ROUNDS):
-        msg = _complete(messages, specs)
+        msg = _complete(messages, specs, task)
         calls = msg.get("tool_calls") or []
         if not calls:
-            yield {"type": "answer", "content": (msg.get("content") or "").strip(), "sources": sources.refs}
+            yield {"type": "answer", "content": answer_text(msg), "sources": sources.refs}
             return
         messages.append({"role": "assistant", "content": msg.get("content") or "", "tool_calls": calls})
         for tc in calls:
@@ -374,5 +385,5 @@ def chat(user: dict, history: list[dict], call_id: str | None = None, prior_sour
             messages.append({"role": "tool", "tool_call_id": tc["id"], "content": json.dumps(result, ensure_ascii=False, default=str)})
 
     # Out of tool rounds: answer with what was gathered.
-    msg = _complete(messages + [{"role": "user", "content": "Answer now with the information you have."}], None)
-    yield {"type": "answer", "content": (msg.get("content") or "").strip(), "sources": sources.refs}
+    msg = _complete(messages + [{"role": "user", "content": "Answer now with the information you have."}], None, task)
+    yield {"type": "answer", "content": answer_text(msg), "sources": sources.refs}

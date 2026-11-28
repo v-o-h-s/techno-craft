@@ -5,6 +5,9 @@ import logging
 import os
 from pathlib import Path
 from threading import Lock
+from typing import Literal
+
+import numpy as np
 
 from fastapi import FastAPI, HTTPException, Request
 from starlette.concurrency import run_in_threadpool
@@ -52,7 +55,10 @@ def health(request: Request):
         "properties": {"file": {"type": "string", "format": "binary"}}}},
     "application/octet-stream": {"schema": {"type": "string", "format": "binary"}},
 }}})
-async def transcribe(request: Request, language: str = "ar", punctuation: bool = True):
+async def transcribe(request: Request, language: str = "ar", punctuation: bool = True, chunk_seconds: int = 0,
+                     channel_roles: Literal["none", "agent_left", "caller_left"] = "none"):
+    if chunk_seconds != 0 and not 4 <= chunk_seconds <= 30:
+        raise HTTPException(422, "Chunk length must be 0 or between 4 and 30 seconds.")
     language = language.strip().lower()
     if language not in LANGUAGES:
         raise HTTPException(422, f"Unsupported language. Choose from: {', '.join(sorted(LANGUAGES))}.")
@@ -83,13 +89,51 @@ async def transcribe(request: Request, language: str = "ar", punctuation: bool =
         raise HTTPException(413, "Upload is too large.")
 
     def infer():
-        samples = decode_audio(data, MAX_SECONDS)
-        with INFERENCE_LOCK:
-            transcript = request.app.state.engine.transcribe(
-                samples, language=language, punctuation=punctuation, sampling_rate=SAMPLE_RATE,
-            )
+        samples = decode_audio(data, MAX_SECONDS, stereo=channel_roles != "none")
+        engine = request.app.state.engine
+        stereo = samples.ndim == 2
+        if chunk_seconds or stereo:
+            segments = []
+            position = 0
+            window = SAMPLE_RATE // 10
+            while position < len(samples):
+                stop = min(position + (chunk_seconds or 12) * SAMPLE_RATE, len(samples))
+                if stop < len(samples):
+                    search_start = stop - min(SAMPLE_RATE * 2, (stop - position) // 4)
+                    stop = min(range(search_start, stop, window),
+                               key=lambda i: float((samples[i:i + window] ** 2).mean())) + window // 2
+                audio = samples[position:stop]
+                tracks = ((audio, "unknown"),)
+                if stereo:
+                    roles = ("agent", "customer") if channel_roles == "agent_left" else ("customer", "agent")
+                    tracks = tuple((audio[:, i], role) for i, role in enumerate(roles))
+                for track, speaker in tracks:
+                    start, end = position, stop
+                    if stereo:
+                        quiet = max(0.001, float(np.max(np.abs(track))) * 0.01)
+                        activity = [i for i in range(0, len(track), window)
+                                    if float(np.mean(track[i:i + window] ** 2)) >= quiet ** 2]
+                        if not activity:
+                            continue
+                        start += max(0, activity[0] - window)
+                        end = position + min(len(track), activity[-1] + 2 * window)
+                    with INFERENCE_LOCK:
+                        text = engine.transcribe(track[start-position:end-position], language=language,
+                                                 punctuation=punctuation, sampling_rate=SAMPLE_RATE).strip()
+                    if text:
+                        segments.append({"start": start / SAMPLE_RATE, "end": end / SAMPLE_RATE,
+                                         "text": text, "speaker": speaker, "timing": "chunk"})
+                position = stop
+            segments.sort(key=lambda row: row["start"])
+            transcript = " ".join(row["text"] for row in segments)
+        else:
+            segments = None
+            with INFERENCE_LOCK:
+                transcript = engine.transcribe(samples, language=language, punctuation=punctuation,
+                                               sampling_rate=SAMPLE_RATE)
         return {
             "transcript": transcript,
+            "segments": segments,
             "language": language,
             "duration_seconds": round(len(samples) / SAMPLE_RATE, 3),
         }

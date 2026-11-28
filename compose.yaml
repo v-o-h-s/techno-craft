@@ -7,8 +7,11 @@ services:
       - path: ./backend/.env.local
         required: false
     environment:
+      SPECTRAL_SETTINGS_DIR: /var/lib/spectral-settings
       STT_PROVIDER: http
       STT_URL: http://asr:9000/transcribe
+    volumes:
+      - presentation-settings:/var/lib/spectral-settings
     networks:
       - default
       - asr
@@ -30,3 +33,6 @@ networks:
   asr:
     external: true
     name: asr_default
+
+volumes:
+  presentation-settings:

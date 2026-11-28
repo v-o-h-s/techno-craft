@@ -1,5 +1,6 @@
 "use client"
 
+import { AnalysisPolicyForm } from "@/components/spectral/analysis-policy-form"
 import { Loader2 } from "lucide-react"
 import { useState } from "react"
 import { toast } from "sonner"
@@ -61,24 +62,16 @@ function CompanySettings({ me, company, presets }: { me: User; company: Company;
   }
 
   return (
-    <form onSubmit={save} className="mx-auto w-full max-w-[760px]">
+    <div className="mx-auto w-full max-w-[880px]">
       <PageHeader
-        title={t("company.settingsTitle")}
-        description={t("company.settingsDescription")}
-        actions={
-          owner && (
-            <button
-              type="submit"
-              disabled={!draft.name.trim() || busy}
-              className="bg-foreground text-background focus-ring hover:bg-foreground/85 disabled:bg-gray-alpha-200 disabled:text-muted-foreground inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium"
-            >
-              {busy && <Loader2 className="size-3.5 animate-spin" />}
-              {t("company.save")}
-            </button>
-          )
-        }
+        title={t("analysisSettings.title")}
+        description={t("analysisSettings.description")}
       />
       {!owner && <p className="bg-gray-alpha-100 text-muted-foreground mb-4 rounded-[10px] px-3 py-2 text-[13px]">{t("company.ownerOnly")}</p>}
+      <AnalysisPolicyForm owner={owner} />
+      <details className="mt-6 rounded-xl border border-gray-alpha-200 p-4">
+        <summary className="cursor-pointer text-sm font-medium">{t("analysisSettings.profile")}</summary>
+        <form onSubmit={save} className="mt-4">
       <fieldset disabled={!owner || busy} className="flex flex-col gap-4">
         <Section title={t("company.stepBasics")}>
           <BasicsSection draft={draft} set={set} presets={presets} />
@@ -88,6 +81,12 @@ function CompanySettings({ me, company, presets }: { me: User; company: Company;
           <p className="text-subtle mt-4 text-xs">{t("company.categoriesChangedNote")}</p>
         </Section>
       </fieldset>
-    </form>
+          {owner && <button type="submit" disabled={!draft.name.trim() || busy}
+            className="bg-foreground text-background mt-4 rounded-lg px-3 py-2 text-sm disabled:opacity-40">
+            {busy ? t("analysisSettings.saving") : t("company.save")}
+          </button>}
+        </form>
+      </details>
+    </div>
   )
 }

@@ -1,11 +1,14 @@
-"""Call processing: storage → STT → Gemini analysis → DB, one worker per call."""
+"""Call processing: storage â†’ STT â†’ Gemini analysis â†’ DB, one worker per call."""
 
 import logging
+import re
 import time
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 from app.config import get_settings
+from app.services import analysis_policy, model_gateway, review
 from app.db import download_audio, get_db
 from app.services import analyzer, embeddings, indexer, webhooks
 from app.services import company as companies
@@ -37,9 +40,11 @@ def _run(call_id: str) -> None:
 
 def process_call(call_id: str) -> None:
     db = get_db()
-    s = get_settings()
     call = db.table("calls").select("*").eq("id", call_id).single().execute().data
     company = companies.get_company(call.get("company_id"))
+    preset = model_gateway.active(company)
+    policy = analysis_policy.load(company)
+    prior_review = (call.get("analysis") or {}).get("review")
     started = time.monotonic()
 
     def fail(msg: str) -> None:
@@ -54,29 +59,53 @@ def process_call(call_id: str) -> None:
 
     db.table("calls").update({"status": "transcribing"}).eq("id", call_id).execute()
     try:
-        stt = get_stt().transcribe(audio, call["filename"], call["mime_type"] or "audio/mpeg", call["duration_sec"], company)
+        stt = get_stt(None if preset.asr_engine == "configured" else preset.asr_engine).transcribe(audio, call["filename"], call["mime_type"] or "audio/mpeg", call["duration_sec"], company)
     except STTError as e:
         return fail(str(e))
     if not stt["text"].strip() or not stt["segments"]:
         return fail("No speech could be recognised in this recording.")
 
     segments = stt["segments"]
-    db.table("calls").update(
-        {"status": "analyzing", "transcript": stt["text"], "stt_engine": stt["engine"], "stt_confidence": stt["confidence"]}
-    ).eq("id", call_id).execute()
+    transcription = {
+        "status": "analyzing", "transcript": stt["text"],
+        "stt_engine": stt["engine"], "stt_confidence": stt["confidence"],
+    }
+    if stt.get("duration") is not None:
+        transcription["duration_sec"] = stt["duration"]
+    db.table("calls").update(transcription).eq("id", call_id).execute()
 
+    timing = {str(i): seg.get("timing", "estimated") for i, seg in enumerate(segments)}
     try:
-        a = analyzer.analyze_call(segments, company)
+        a = (analyzer.analyze_call(segments, company, preset, policy=policy) if preset.task("analysis").enabled is not False else {})
     except analyzer.AnalysisError as e:
         _save_segments(call_id, segments, [])
+        db.table("calls").update({"analysis": {"segment_timing": timing, "review": prior_review}}).eq("id", call_id).execute()
         return fail(f"Transcribed, but analysis failed: {e}")
 
     seg_meta = a.pop("segments", []) or []
+    transcript = stt["text"]
+    a["segment_timing"] = timing
+    if prior_review:
+        a["review"] = prior_review
+    if seg_meta:
+        corrected_segments, changed = _apply_asr_corrections(segments, seg_meta)
+        if changed:
+            a["asr_correction"] = {
+                "model": model_gateway.model_name("cleanup", preset.task("cleanup")),
+                "original_transcript": transcript,
+                "corrected_segments": changed,
+            }
+            segments = corrected_segments
+            transcript = "\n".join(segment["text"] for segment in segments)
+    a["findings"] = review.validate_findings(a.get("findings"), segments,
+                                               (*review.FINDINGS, *(a.get("finding_labels") or {})))
+    analysis_policy.mask_generated(a, policy)
     _save_segments(call_id, segments, seg_meta)
     db.table("calls").update(
         {
             "status": "done",
             "error": None,
+            "transcript": transcript,
             "dominant_language": a.get("dominant_language"),
             "language_mix": a.get("language_mix"),
             "sentiment": a.get("sentiment"),
@@ -90,7 +119,7 @@ def process_call(call_id: str) -> None:
             "action_items": a.get("action_items") or [],
             "agent_score": _int(a.get("agent_score")),
             "analysis": a,
-            "analysis_model": s.llm_model,
+            "analysis_model": model_gateway.model_name("analysis", preset.task("analysis")) if preset.task("analysis").enabled is not False else None,
             "processing_ms": int((time.monotonic() - started) * 1000),
             "processed_at": now_iso(),
         }
@@ -102,6 +131,35 @@ def process_call(call_id: str) -> None:
             indexer.index_call(call_id)
         except Exception:
             log.exception("indexing call %s for the assistant failed", call_id)
+
+
+def _apply_asr_corrections(segments: list[dict], meta: list[dict]) -> tuple[list[dict], int]:
+    by_index = {}
+    index_counts = Counter()
+    for entry in meta:
+        if isinstance(entry, dict) and type(entry.get("idx")) is int:
+            index = entry["idx"]
+            index_counts[index] += 1
+            by_index[index] = entry.get("corrected_text")
+
+    corrected = []
+    changed = 0
+    for index, segment in enumerate(segments):
+        original = segment["text"]
+        candidate = by_index.get(index)
+        if isinstance(candidate, str) and index_counts[index] == 1:
+            candidate = candidate.strip()
+            max_delta = max(8, len(original) // 4)
+            if (
+                candidate and candidate != original and "\n" not in candidate and "\r" not in candidate
+                and abs(len(candidate) - len(original)) <= max_delta
+                and re.findall(r"\d+", candidate) == re.findall(r"\d+", original)
+            ):
+                corrected.append({**segment, "text": candidate})
+                changed += 1
+                continue
+        corrected.append(segment)
+    return corrected, changed
 
 
 def _save_segments(call_id: str, segments: list[dict], meta: list[dict]) -> None:

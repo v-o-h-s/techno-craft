@@ -1,5 +1,6 @@
 "use client"
 
+import { useI18n } from "@/i18n/provider"
 import {
   ComponentProps,
   createContext,
@@ -380,6 +381,7 @@ interface SpinnerProps {
 }
 
 function Spinner({ className }: SpinnerProps) {
+  const { t } = useI18n()
   return (
     <div
       className={cn(
@@ -387,9 +389,9 @@ function Spinner({ className }: SpinnerProps) {
         className
       )}
       role="status"
-      aria-label="Loading"
+      aria-label={t("platform.audioLoading")}
     >
-      <span className="sr-only">Loading...</span>
+      <span className="sr-only">{t("platform.audioLoading")}</span>
     </div>
   )
 }
@@ -408,6 +410,7 @@ const PlayButton = ({
   loading,
   ...otherProps
 }: PlayButtonProps) => {
+  const { t } = useI18n()
   return (
     <Button
       {...otherProps}
@@ -416,7 +419,7 @@ const PlayButton = ({
         onClick?.(e)
       }}
       className={cn("relative", className)}
-      aria-label={playing ? "Pause" : "Play"}
+      aria-label={t(playing ? "platform.audioPause" : "review.play")}
       type="button"
     >
       {playing ? (
@@ -530,6 +533,7 @@ export function AudioPlayerSpeed({
   ...props
 }: AudioPlayerSpeedProps) {
   const player = useAudioPlayer()
+  const { t } = useI18n()
   const currentSpeed = player.playbackRate
 
   return (
@@ -539,7 +543,7 @@ export function AudioPlayerSpeed({
           variant={variant}
           size={size}
           className={cn(className)}
-          aria-label="Playback speed"
+          aria-label={t("platform.audioSpeed")}
           {...props}
         >
           <Settings className="size-4" />
@@ -553,7 +557,7 @@ export function AudioPlayerSpeed({
             className="flex items-center justify-between"
           >
             <span className={speed === 1 ? "" : "font-mono"}>
-              {speed === 1 ? "Normal" : `${speed}x`}
+              {speed === 1 ? t("platform.audioNormal") : `${speed}x`}
             </span>
             {currentSpeed === speed && <Check className="size-4" />}
           </DropdownMenuItem>
@@ -574,13 +578,14 @@ export function AudioPlayerSpeedButtonGroup({
   ...props
 }: AudioPlayerSpeedButtonGroupProps) {
   const player = useAudioPlayer()
+  const { t } = useI18n()
   const currentSpeed = player.playbackRate
 
   return (
     <div
       className={cn("flex items-center gap-1", className)}
       role="group"
-      aria-label="Playback speed controls"
+      aria-label={t("platform.audioSpeedControls")}
       {...props}
     >
       {speeds.map((speed) => (

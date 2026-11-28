@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, field_validator
 from app.config import get_settings
 from app.db import get_db
 from app.security import CurrentMember, CurrentUser
-from app.services import audio
+from app.services import analysis_policy, audio
 from app.services import company as companies
 
 router = APIRouter(prefix="/api/company", tags=["company"])
@@ -117,6 +117,18 @@ def update_company(body: CompanyIn, user: dict = CurrentMember):
     _owner(user)
     company = get_db().table("companies").update(body.row()).eq("id", user["company_id"]).execute().data[0]
     return public(company)
+
+
+@router.get("/analysis")
+def get_analysis_policy(user: dict = CurrentMember):
+    return analysis_policy.load({"id": user["company_id"]})
+
+
+@router.put("/analysis")
+def update_analysis_policy(body: analysis_policy.Policy, user: dict = CurrentMember):
+    _owner(user)
+    analysis_policy.save(user["company_id"], body)
+    return body
 
 
 @router.post("/logo")

@@ -8,13 +8,15 @@ rest of the pipeline never cares which one ran:
 """
 
 import hashlib
+import json
+import os
 import re
 from typing import Protocol
 
 import httpx
 
 from app.config import get_settings
-from app.services import company as companies
+from app.services import company as companies, model_gateway
 from app.services.mock_transcripts import SCRIPTS
 
 CHARS_PER_SECOND = 14
@@ -67,18 +69,33 @@ class HttpSTT:
 
     def transcribe(self, audio: bytes, filename: str, mime_type: str, duration: float | None,
                    company: dict | None = None) -> dict:
-        data = self._post(filename, audio, mime_type)
+        preset = model_gateway.active(company)
+        data = self._post(filename, audio, mime_type, preset)
         text = (data.get("transcript") or data.get("text") or "").strip()
-        segments = data.get("segments") or _split_sentences(text, duration)
+        decoded_duration = data.get("duration_seconds")
+        if isinstance(decoded_duration, (int, float)) and 0 < decoded_duration < float("inf"):
+            duration = decoded_duration
+        supplied = data.get("segments")
+        segments = supplied or _split_sentences(text, duration)
+        for segment in segments:
+            segment.setdefault("timing", "provider" if supplied else "estimated")
         for seg in segments:
             seg.setdefault("speaker", "unknown")
         return {"text": text, "segments": segments, "confidence": data.get("confidence"),
-                "engine": data.get("model", self.name)}
+                "engine": data.get("model", self.name), "duration": duration}
 
-    def _post(self, filename: str, audio: bytes, mime_type: str) -> dict:
+    def _post(self, filename: str, audio: bytes, mime_type: str, preset: model_gateway.Preset) -> dict:
         s = get_settings()
         try:
-            r = httpx.post(s.stt_url, files={"file": (filename, audio, mime_type)}, timeout=s.stt_timeout_s)
+            profiles = json.loads(os.getenv("SPECTRAL_ASR_PROFILES", "{}"))
+            url = profiles.get(preset.checkpoint) if preset.checkpoint else s.stt_url
+            if not url:
+                raise STTError("The configured checkpoint endpoint is unavailable.")
+            params = {"language": preset.language, "punctuation": str(preset.punctuation).lower(),
+                      "chunk_seconds": preset.chunk_seconds, "channel_roles": preset.channel_roles}
+            if preset.language != "ar" or not preset.punctuation or preset.chunk_seconds or preset.channel_roles != "none":
+                url = str(httpx.URL(url).copy_merge_params(params))
+            r = httpx.post(url, files={"file": (filename, audio, mime_type)}, timeout=s.stt_timeout_s)
             r.raise_for_status()
             return r.json()
         except (httpx.HTTPError, ValueError) as e:
@@ -205,8 +222,8 @@ def _split_sentences(text: str, duration: float | None) -> list[dict]:
     return out
 
 
-def get_stt() -> STTEngine:
-    provider = get_settings().stt_provider
+def get_stt(provider=None) -> STTEngine:
+    provider = provider or get_settings().stt_provider
     if provider == "http":
         return HttpSTT()
     if provider == "openrouter":

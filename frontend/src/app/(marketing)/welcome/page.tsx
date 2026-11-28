@@ -1,10 +1,11 @@
+import { getDictionary } from "@/i18n/server"
 import { cookies } from "next/headers"
 
 import { Landing } from "@/components/marketing/landing"
 
-export const metadata = {
-  title: { absolute: "Spectral · Call transcription for Algerian call centers" },
-  description: "Transcribe call-center conversations in Darija, French and Arabic, and turn each one into a ticket.",
+export async function generateMetadata() {
+  const { platform } = await getDictionary()
+  return { title: { absolute: "Spectral · " + platform.welcomeTitle }, description: platform.welcomeDescription }
 }
 
 export default async function WelcomePage() {
